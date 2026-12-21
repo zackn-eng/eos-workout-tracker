@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EOS Workout Tracker</title>
+<meta name="description" content="Offline 12-week beginner full-body workout tracker for EOS Fitness.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="EOS Tracker">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<style>
+  /* Theme defaults. :where() keeps specificity at 0 so a host-injected theme can still override. */
+  :where(:root){
+    color-scheme: light dark;
+    --background:#ffffff; --foreground:#111827; --card:#f8fafc; --border:#d4d4d8;
+    --muted-foreground:#6b7280; --primary:#2563eb; --primary-foreground:#ffffff;
+    --success:#16a34a; --error:#dc2626; --chart-1:#2563eb;
+  }
+  @media (prefers-color-scheme: dark){
+    :where(:root){
+      --background:#0b0f17; --foreground:#e5e7eb; --card:#151b26; --border:#2a3342;
+      --muted-foreground:#9ca3af; --primary:#3b82f6; --primary-foreground:#ffffff;
+      --success:#22c55e; --error:#f87171; --chart-1:#60a5fa;
+    }
+  }
+
+  /* Base */
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;padding:0;background:var(--background);color:var(--foreground);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  h1,h3,p{margin:0}
+  h1{font-size:20px;line-height:28px;font-weight:700}
+  h3{font-size:14px;font-weight:600}
+  button,input,select,textarea{font:inherit;color:inherit;margin:0}
+  button{cursor:pointer}
+  input[type=number]{-moz-appearance:textfield}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  /* Layout */
+  .app{max-width:48rem;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(96px,calc(80px + env(safe-area-inset-bottom))) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .stack-sm{display:flex;flex-direction:column;gap:8px}
+  .stack-xs{display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .hgroup{display:flex;flex-wrap:wrap;gap:8px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hidden{display:none!important}
+
+  /* Typography */
+  .xs{font-size:12px;line-height:16px}
+  .sm{font-size:14px;line-height:20px}
+  .lg{font-size:18px;line-height:28px}
+  .num{font-size:24px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums}
+  .bold{font-weight:700}
+  .semibold{font-weight:600}
+  .medium{font-weight:500}
+  .normal{font-weight:400}
+  .muted{color:var(--muted-foreground)}
+  .nowrap{white-space:nowrap}
+
+  /* Surfaces & controls */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .btn{display:inline-block;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:12px;line-height:16px}
+  .btn-accent{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+  .btn-block{display:block;width:100%;padding:12px;border-radius:12px;font-weight:600;border:1px solid transparent}
+  .btn-primary{background:var(--primary);color:var(--primary-foreground)}
+  .btn-outline{background:var(--card);border-color:var(--border)}
+  .link-danger{align-self:flex-start;padding:0;border:0;background:none;color:var(--error);text-decoration:underline;font-size:12px;line-height:16px}
+  .link-muted{padding:0;border:0;background:none;color:var(--muted-foreground);text-decoration:underline;font-size:12px;line-height:16px;white-space:nowrap}
+  .install-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:12px;line-height:16px;color:var(--muted-foreground)}
+  .start-label{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+  .date-input{padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground)}
+  .select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font-size:14px}
+  .select-sm{padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:14px;max-width:100%}
+  .input{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);text-align:center;font-variant-numeric:tabular-nums}
+  .notes{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:14px;resize:vertical}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .pill{font-size:12px;line-height:16px;padding:4px 8px;border-radius:9999px;border:1px solid var(--border);color:var(--muted-foreground)}
+  .pill-done{background:var(--success);border-color:transparent;color:#fff}
+
+  /* Tabs */
+  .tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow-x:auto;white-space:nowrap;font-size:14px}
+  .tab{flex:1;padding:6px 12px;border:0;border-radius:6px;background:transparent}
+  .tab-active{background:var(--primary);color:var(--primary-foreground)}
+
+  /* Set logger */
+  .set-row{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+  .set-row.single{grid-template-columns:2rem minmax(0,1fr)}
+  .set-head{text-align:center}
+
+  /* Schedule */
+  .scroll-x{overflow-x:auto}
+  .sched{width:100%;border-collapse:collapse;font-size:14px}
+  .sched th{padding:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--muted-foreground)}
+  .sched th.left{text-align:left;padding-right:8px}
+  .sched tbody tr{border-top:1px solid var(--border)}
+  .sched td{padding:4px}
+  .sched td.wk{padding:6px 8px 6px 0;white-space:nowrap}
+  .cell{display:block;width:100%;padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:transparent;line-height:1.25}
+  .cell.done{background:var(--success);color:#fff;border-color:transparent}
+  .cell.today{border:2px solid var(--primary)}
+  .cell.past{opacity:.6}
+
+  /* Progress */
+  .track{height:8px;border-radius:9999px;background:var(--border);overflow:hidden}
+  .fill{height:100%;background:var(--success)}
+  .empty{padding:32px 0;text-align:center}
+  .chart{display:block;width:100%;height:auto}
+
+  /* Toast */
+  .toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:9999px;font-size:14px;background:var(--primary);color:var(--primary-foreground);box-shadow:0 10px 15px -3px rgba(0,0,0,.2),0 4px 6px -4px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+
+  @media (min-width:640px){
+    .app{padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(96px,calc(80px + env(safe-area-inset-bottom))) max(20px,env(safe-area-inset-left))}
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="stack">
+    <div class="row">
+      <div>
+        <h1>🏋️ EOS Workout Tracker</h1>
+        <p class="xs muted">12-week beginner full-body · Mon / Wed / Fri · lb<span id="offlineTag" class="hidden"> · Offline</span></p>
+      </div>
+      <div class="hgroup">
+        <button id="installBtn" class="btn btn-accent hidden">Install</button>
+        <button id="exportBtn" class="btn">Export</button>
+        <label class="btn">Import
+          <input id="importFile" type="file" accept="application/json" class="hidden">
+        </label>
+      </div>
+    </div>
+    <div id="iosInstallHint" class="install-hint hidden">
+      <span>Install on iPhone: tap <strong>Share</strong> → <strong>Add to Home Screen</strong> for offline access.</span>
+      <button id="dismissIosHint" class="link-muted" type="button">Dismiss</button>
+    </div>
+    <label class="start-label">
+      Program start (Monday):
+      <input id="startDate" type="date" class="date-input">
+    </label>
+    <nav class="tabs">
+      <button data-tab="log" class="tab">Log</button>
+      <button data-tab="schedule" class="tab">Schedule</button>
+      <button data-tab="progress" class="tab">Progress</button>
+    </nav>
+  </header>
+
+  <!-- Log -->
+  <section id="tab-log" class="stack"></section>
+  <!-- Schedule -->
+  <section id="tab-schedule" class="stack hidden"></section>
+  <!-- Progress -->
+  <section id="tab-progress" class="stack hidden"></section>
+
+  <p id="toast" class="toast"></p>
+</div>
+
+<script>
+const KEY = 'eos-tracker-v1';
+const IOS_HINT_KEY = 'eos-tracker-ios-hint-dismissed';
+const WEEKS = 12, DAYS = ['Mon','Wed','Fri'], DAY_OFF = [0,2,4];
+const SWITCH_WEEK = 5; // machine -> dumbbell switch for chest & shoulder press
+
+// Each workout is a list of slots; a slot holds one or more week-bounded variants.
+// The slot index drives setsFor(); each variant has its own ID so history is tracked independently.
+const EX = {
+  A: [
+    [{id:'legpress', name:'Leg Press', lo:10, hi:12, inc:10, type:'w'}],
+    [{id:'chest_machine', name:'Chest Press (Machine)', weeks:[1,SWITCH_WEEK-1], lo:10, hi:12, inc:5, type:'w'},
+     {id:'chest_db', name:'Dumbbell Bench Press', weeks:[SWITCH_WEEK,WEEKS], lo:10, hi:12, inc:5, type:'w'}],
+    [{id:'pulldown', name:'Lat Pulldown', lo:10, hi:12, inc:5, type:'w'}],
+    [{id:'rdl', name:'Dumbbell Romanian Deadlift', lo:10, hi:10, inc:10, type:'w'}],
+    [{id:'plank', name:'Plank', lo:20, hi:40, inc:5, type:'t'}],
+  ],
+  B: [
+    [{id:'goblet', name:'Goblet Squat', lo:10, hi:12, inc:10, type:'w'}],
+    [{id:'row', name:'Seated Cable Row', lo:10, hi:12, inc:5, type:'w'}],
+    [{id:'shoulder_machine', name:'Shoulder Press (Machine)', weeks:[1,SWITCH_WEEK-1], lo:10, hi:12, inc:5, type:'w'},
+     {id:'shoulder_db', name:'Seated Dumbbell Shoulder Press', weeks:[SWITCH_WEEK,WEEKS], lo:10, hi:12, inc:5, type:'w'}],
+    [{id:'legcurl', name:'Leg Curl', lo:12, hi:12, inc:10, type:'w'}],
+    [{id:'deadbug', name:'Dead Bug (per side)', lo:10, hi:10, inc:0, type:'bw'}],
+  ]
+};
+Object.values(EX).forEach(slots => slots.forEach((slot, idx) => slot.forEach(e => { e.slot = idx; })));
+const ALL_EX = Object.values(EX).flat(2);
+function exercisesFor(type, week){
+  return EX[type].map(slot => slot.find(e => !e.weeks || (week >= e.weeks[0] && week <= e.weeks[1])));
+}
+
+// ---------- helpers ----------
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank = v => v === '' || v == null;
+const hasReps = x => !!x && !blank(x.r);
+const isEmptySet = x => !x || (blank(x.w) && blank(x.r));
+
+// ---------- legacy migration (chest/shoulder -> *_machine / *_db) ----------
+const LEGACY_IDS = { chest:['chest_machine','chest_db'], shoulder:['shoulder_machine','shoulder_db'] };
+function mergeSets(cur, legacy){ // never discards logged data
+  if (!Array.isArray(legacy)) return cur !== undefined ? cur : legacy;
+  if (!Array.isArray(cur) || cur.every(isEmptySet)) return legacy;
+  const out = cur.slice();
+  legacy.forEach((x, k) => { if (isEmptySet(out[k]) && !isEmptySet(x)) out[k] = x; });
+  return out;
+}
+function migrateState(s){ // idempotent; returns null for an invalid shape
+  if (!s || typeof s !== 'object' || typeof s.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.start)) return null;
+  if (!s.logs || typeof s.logs !== 'object' || Array.isArray(s.logs)) return null;
+  for (const [key, L] of Object.entries(s.logs)) {
+    const i = Number(key);
+    if (!Number.isInteger(i) || i < 0 || !L || typeof L !== 'object' || !L.ex || typeof L.ex !== 'object') continue;
+    const week = Math.floor(i / 3) + 1;
+    for (const [old, [machine, db]] of Object.entries(LEGACY_IDS)) {
+      if (!(old in L.ex)) continue;
+      const target = week < SWITCH_WEEK ? machine : db;
+      L.ex[target] = mergeSets(L.ex[target], L.ex[old]);
+      delete L.ex[old];
+    }
+  }
+  return s;
+}
+function importState(text){ const s = migrateState(JSON.parse(text)); if (!s) throw new Error('invalid backup'); return s; }
+
+// ---------- state ----------
+function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function load(){
+  try { const s = migrateState(JSON.parse(localStorage.getItem(KEY))); if (s) return s; } catch(e) {}
+  return { start: iso(mondayOf(new Date())), logs: {} };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let state = load();
+try { if (localStorage.getItem(KEY) !== null) save(); } catch(e) {} // persist migrated data once
+
+// ---------- schedule helpers ----------
+const sessions = [];
+for(let w=0; w<WEEKS; w++) for(let d=0; d<3; d++){ const i=w*3+d; sessions.push({i, week:w+1, day:d, type: i%2===0?'A':'B'}); }
+function dateOf(s){ const x=parseISO(state.start); x.setDate(x.getDate()+(s.week-1)*7+DAY_OFF[s.day]); return x; }
+function fmt(d){ return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function phase(w){ return w<=4?'Learn':w<=8?'Build':'Progress'; }
+function setsFor(w, idx){ if(w<=2) return 2; if(w<=8) return 3; return idx<2?4:3; }
+function cardioTarget(w){ return w<=4?'10':w<=8?'15':'15–20'; }
+function log(i){
+  const L = state.logs[i] || (state.logs[i] = {done:false, ex:{}, cardio:'', sauna:'', notes:''});
+  if (!L.ex || typeof L.ex !== 'object') L.ex = {};
+  return L;
+}
+function today0(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+function defaultSession(){
+  const t=today0();
+  const s = sessions.find(s=> !state.logs[s.i]?.done && dateOf(s)>=t) || sessions.find(s=>!state.logs[s.i]?.done);
+  return s ? s.i : 0;
+}
+let current = defaultSession();
+
+// ---------- progression ----------
+function lastPerf(exId, beforeIdx){
+  for(let i=beforeIdx-1;i>=0;i--){ const sets=state.logs[i]?.ex?.[exId]; if(Array.isArray(sets) && sets.some(hasReps)) return {i, sets}; }
+  return null;
+}
+function firstTimeHint(ex){
+  if (ex.type==='w') return `First time: pick a weight you can do for ${ex.lo} reps with 2–3 reps left in the tank.`;
+  if (ex.type==='t') return `Start with what you can hold with good form (aim for ${ex.lo}s).`;
+  return 'Slow and controlled; lower back stays flat.';
+}
+function suggestion(ex, sessionIdx){
+  const p = lastPerf(ex.id, sessionIdx);
+  if (!p) return firstTimeHint(ex);
+  const planned = setsFor(sessions[p.i].week, ex.slot);  // previous session's own plan
+  const filled = p.sets.slice(0, planned).filter(hasReps);
+  const complete = filled.length >= planned;
+  const repsOk = complete && filled.every(x => Number(x.r) >= ex.hi);
+
+  if (ex.type === 'w') {
+    const weights = filled.map(x => Number(x.w));
+    const weightsOk = weights.every(w => Number.isFinite(w) && w > 0);
+    const top = Math.max(0, ...weights.filter(w => Number.isFinite(w) && w > 0));
+    if (repsOk && weightsOk) {
+      const base = Math.min(...weights); // minimum working weight: drop sets can't inflate the jump
+      return `⬆️ You hit ${ex.hi}+ reps on all ${planned} sets (lowest ${base} lb). Try ${base + ex.inc} lb today!`;
+    }
+    if (!complete) return `You logged ${filled.length} of ${planned} sets${top ? ` (top ${top} lb)` : ''}. Log every set to unlock an increase.`;
+    if (!weightsOk) return `Last time: ${top} lb. Log the weight for every set to unlock an increase.`;
+    return `Last time: ${top} lb. Stay there and aim for more reps (target ${ex.hi}).`;
+  }
+  const vals = filled.map(x => Number(x.r) || 0);
+  const best = Math.max(0, ...vals);
+  if (ex.type === 't') {
+    if (repsOk) { const base = Math.min(...vals); return `⬆️ You held ${base}s+ on all ${planned} sets. Try ${base + ex.inc}s today!`; }
+    if (!complete) return `You logged ${filled.length} of ${planned} holds (best ${best}s). Log every set to unlock an increase.`;
+    return `Last best: ${best}s. Build toward ${ex.hi}s.`;
+  }
+  return `Last time: ${best} reps/side. Focus on slow control.`;
+}
+
+// ---------- UI ----------
+const $ = s=>document.querySelector(s);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1800); }
+
+function renderLog(){
+  const s = sessions[current], L = log(current), w = s.week;
+  const opts = sessions.map(x=>`<option value="${x.i}" ${x.i===current?'selected':''}>${state.logs[x.i]?.done?'✅ ':''}Wk ${x.week} · ${DAYS[x.day]} ${fmt(dateOf(x))} · Workout ${x.type}</option>`).join('');
+  const exHtml = exercisesFor(s.type, w).map((ex,idx)=>{
+    const n = setsFor(w, idx), sets = Array.isArray(L.ex[ex.id]) ? L.ex[ex.id] : [];
+    const unit = ex.type==='t' ? 's' : 'reps';
+    const range = ex.lo===ex.hi ? ex.lo : `${ex.lo}–${ex.hi}`;
+    let rows='';
+    for(let k=0;k<n;k++){
+      const v = sets[k] || {w:'',r:''};
+      rows += `<div class="set-row${ex.type==='w'?'':' single'}">
+        <span class="xs muted">S${k+1}</span>
+        ${ex.type==='w'?`<input inputmode="decimal" type="number" placeholder="lb" data-ex="${ex.id}" data-set="${k}" data-f="w" value="${esc(v.w)}" class="input">`:''}
+        <input inputmode="numeric" type="number" placeholder="${unit}" data-ex="${ex.id}" data-set="${k}" data-f="r" value="${esc(v.r)}" class="input">
+      </div>`;
+    }
+    return `<div class="card stack-sm">
+      <div class="card-head">
+        <h3>${idx+1}. ${esc(ex.name)}</h3>
+        <span class="xs muted nowrap">${n} × ${range} ${unit}</span>
+      </div>
+      <p class="xs muted">${esc(suggestion(ex, current))}</p>
+      ${ex.type==='w'?`<div class="set-row xs muted set-head"><span></span><span>Weight (lb)</span><span>Reps</span></div>`:''}
+      <div class="stack-xs">${rows}</div>
+    </div>`;
+  }).join('');
+
+  $('#tab-log').innerHTML = `
+    <select id="sessionSel" class="select">${opts}</select>
+    <div class="card row">
+      <div>
+        <div class="lg bold">Workout ${s.type} <span class="sm normal muted">· Week ${w} (${phase(w)} phase)</span></div>
+        <div class="xs muted">Warm-up 5–8 min → lifts (rest 60–90s) → cardio ${cardioTarget(w)} min → stretch / sauna</div>
+      </div>
+      <span class="pill${L.done?' pill-done':''}">${L.done?'Completed':'Not done'}</span>
+    </div>
+    ${exHtml}
+    <div class="card stack-sm">
+      <h3>Cardio &amp; Recovery</h3>
+      <div class="grid2 xs muted">
+        <label class="field">Cardio (min, target ${cardioTarget(w)})<input type="number" inputmode="numeric" data-misc="cardio" value="${esc(L.cardio)}" class="input"></label>
+        <label class="field">Sauna (min, 10–15)<input type="number" inputmode="numeric" data-misc="sauna" value="${esc(L.sauna)}" class="input"></label>
+      </div>
+      <textarea data-misc="notes" rows="2" placeholder="Notes (seat settings, how it felt…)" class="notes">${esc(L.notes)}</textarea>
+    </div>
+    <button id="doneBtn" class="btn-block ${L.done?'btn-outline':'btn-primary'}">${L.done?'↩︎ Mark as not done':'✅ Complete workout'}</button>`;
+
+  $('#sessionSel').onchange = e=>{ current=Number(e.target.value); renderLog(); };
+  $('#doneBtn').onclick = ()=>{
+    L.done=!L.done; if(L.done) L.date=iso(new Date()); save();
+    toast(L.done?'Nice work! 💪 Workout saved':'Marked as not done');
+    renderLog();
+  };
+  $('#tab-log').querySelectorAll('input[data-ex]').forEach(inp=> inp.oninput = e=>{
+    const t=e.target, arr = Array.isArray(L.ex[t.dataset.ex]) ? L.ex[t.dataset.ex] : (L.ex[t.dataset.ex]=[]);
+    const k=Number(t.dataset.set); arr[k] = arr[k] || {w:'',r:''}; arr[k][t.dataset.f] = t.value; save();
+  });
+  $('#tab-log').querySelectorAll('[data-misc]').forEach(inp=> inp.oninput = e=>{ L[e.target.dataset.misc]=e.target.value; save(); });
+}
+
+function renderSchedule(){
+  const t=today0();
+  let html = `<div class="card scroll-x"><table class="sched">
+    <thead><tr><th class="left">Week</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+  for(let w=1; w<=WEEKS; w++){
+    html += `<tr><td class="wk"><div class="medium">Wk ${w}</div><div class="xs muted">${phase(w)}</div></td>`;
+    for(let d=0; d<3; d++){
+      const s=sessions[(w-1)*3+d], dt=dateOf(s), done=state.logs[s.i]?.done, isToday=+dt===+t, past=dt<t;
+      const cls = done ? 'done' : isToday ? 'today' : past ? 'past' : '';
+      html += `<td><button data-go="${s.i}" class="cell ${cls}">
+        <div class="bold">${done?'✓ ':''}${s.type}</div><div class="xs">${fmt(dt)}</div></button></td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table></div>
+    <p class="xs muted">Tap a session to open it in the log. Green = done · Outlined = today. Rest days: Tue/Thu/Sat/Sun (optional cardio day on Sat from Week 9).</p>`;
+  $('#tab-schedule').innerHTML = html;
+  $('#tab-schedule').querySelectorAll('[data-go]').forEach(b=> b.onclick=()=>{ current=Number(b.dataset.go); showTab('log'); });
+}
+
+let chartEx = 'legpress';
+function renderProgress(){
+  const done = sessions.filter(s=>state.logs[s.i]?.done);
+  const t = today0();
+  // streak: consecutive completed scheduled sessions going back from the latest due session
+  let streak=0;
+  const due = sessions.filter(s=>dateOf(s)<=t);
+  let k = due.length-1;
+  if(k>=0 && !state.logs[due[k].i]?.done && +dateOf(due[k])===+t) k--; // today's not done yet doesn't break streak
+  for(; k>=0; k--){ if(state.logs[due[k].i]?.done) streak++; else break; }
+  const sum = f => done.reduce((a,s)=>a+(Number(state.logs[s.i][f])||0),0);
+  const stat = (label,val)=>`<div class="card"><div class="num">${val}</div><div class="xs muted">${label}</div></div>`;
+
+  // chart data
+  if (!ALL_EX.some(e=>e.id===chartEx)) chartEx = 'legpress';
+  const ex = ALL_EX.find(e=>e.id===chartEx);
+  const pts = [];
+  sessions.forEach(s=>{ const sets=state.logs[s.i]?.ex?.[chartEx]; if(!Array.isArray(sets)) return;
+    const vals = sets.filter(hasReps).map(x=> ex.type==='w' ? Number(x.w)||0 : Number(x.r)||0);
+    if(vals.length) pts.push({i:s.i, label:`W${s.week} ${DAYS[s.day]}`, v:Math.max(...vals)}); });
+
+  let chart;
+  if(pts.length<1){ chart = `<p class="sm muted empty">No data yet. Log some sets for this exercise!</p>`; }
+  else {
+    const W=600,H=220,P={l:40,r:12,t:12,b:28};
+    const vmin=Math.min(...pts.map(p=>p.v)), vmax=Math.max(...pts.map(p=>p.v));
+    const lo = Math.max(0, Math.floor((vmin - (vmax-vmin||10)*0.2))), hi = Math.ceil(vmax + (vmax-vmin||10)*0.2);
+    const x = j => P.l + (pts.length===1 ? (W-P.l-P.r)/2 : j*(W-P.l-P.r)/(pts.length-1));
+    const y = v => P.t + (H-P.t-P.b)*(1-(v-lo)/(hi-lo||1));
+    const ticks=[lo, Math.round((lo+hi)/2), hi];
+    chart = `<svg viewBox="0 0 ${W} ${H}" class="chart">
+      ${ticks.map(tk=>`<line x1="${P.l}" x2="${W-P.r}" y1="${y(tk)}" y2="${y(tk)}" stroke="var(--border)"/><text x="${P.l-6}" y="${y(tk)+4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${tk}</text>`).join('')}
+      <polyline fill="none" stroke="var(--chart-1)" stroke-width="2.5" points="${pts.map((p,j)=>`${x(j)},${y(p.v)}`).join(' ')}"/>
+      ${pts.map((p,j)=>`<circle cx="${x(j)}" cy="${y(p.v)}" r="4" fill="var(--chart-1)"><title>${p.label}: ${p.v}</title></circle>`).join('')}
+      ${pts.map((p,j)=> (pts.length<=8 || j%Math.ceil(pts.length/8)===0) ? `<text x="${x(j)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${p.label}</text>`:'').join('')}
+    </svg>`;
+  }
+  const unit = ex.type==='w'?'Top weight (lb)':ex.type==='t'?'Longest hold (s)':'Best reps';
+  $('#tab-progress').innerHTML = `
+    <div class="stats">
+      ${stat('Workouts done', `${done.length}<span class="sm muted">/36</span>`)}
+      ${stat('Current streak', `${streak} 🔥`)}
+      ${stat('Cardio minutes', sum('cardio'))}
+      ${stat('Sauna minutes', sum('sauna'))}
+    </div>
+    <div class="card stack-sm">
+      <div class="track"><div class="fill" style="width:${done.length/36*100}%"></div></div>
+      <p class="xs muted">${Math.round(done.length/36*100)}% of the 12-week program complete</p>
+    </div>
+    <div class="card stack-sm">
+      <div class="row">
+        <h3>Exercise progress</h3>
+        <select id="chartSel" class="select-sm">
+          ${ALL_EX.map(e=>`<option value="${e.id}" ${e.id===chartEx?'selected':''}>${esc(e.name.replace(' (per side)',''))}${e.weeks?` · Wk ${e.weeks[0]}–${e.weeks[1]}`:''}</option>`).join('')}
+        </select>
+      </div>
+      <p class="xs muted">${unit} per session</p>
+      ${chart}
+    </div>
+    <button id="resetBtn" class="link-danger">Reset all data</button>`;
+  $('#chartSel').onchange = e=>{ chartEx=e.target.value; renderProgress(); };
+  $('#resetBtn').onclick = ()=>{ if(confirm('Delete all logged workouts? Export first if you want a backup.')){ state={start:state.start, logs:{}}; save(); current=defaultSession(); renderProgress(); toast('Data reset'); } };
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('tab-active', b.dataset.tab===name));
+  ['log','schedule','progress'].forEach(n=> $('#tab-'+n).classList.toggle('hidden', n!==name));
+  ({log:renderLog, schedule:renderSchedule, progress:renderProgress})[name]();
+}
+document.querySelectorAll('.tab').forEach(b=> b.onclick=()=>showTab(b.dataset.tab));
+
+// start date
+$('#startDate').value = state.start;
+$('#startDate').onchange = e=>{ if(!e.target.value) return; state.start = iso(mondayOf(parseISO(e.target.value))); e.target.value=state.start; save(); toast('Start date set to Monday '+fmt(parseISO(state.start))); showTab(document.querySelector('.tab-active').dataset.tab); };
+
+// export / import (format unchanged: {start, logs}; legacy files are migrated on import)
+$('#exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `eos-tracker-${iso(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove();
+  toast('Exported backup');
+};
+$('#importFile').onchange = e=>{
+  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+  rd.onload = ()=>{ try{ state = importState(rd.result); save(); $('#startDate').value=state.start; current=defaultSession(); showTab('log'); toast('Backup imported'); }catch(err){ toast('Invalid backup file'); } };
+  rd.readAsText(f); e.target.value='';
+};
+
+// ---------- PWA: offline indicator, install prompt, service worker ----------
+function updateOnlineStatus(){
+  $('#offlineTag').classList.toggle('hidden', navigator.onLine !== false);
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+const isStandalone = () =>
+  window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+// Android / Chromium install prompt
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isStandalone()) $('#installBtn').classList.remove('hidden');
+});
+$('#installBtn').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  try { await deferredPrompt.userChoice; } catch (e) {}
+  deferredPrompt = null;
+  $('#installBtn').classList.add('hidden');
+};
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  $('#installBtn').classList.add('hidden');
+  $('#iosInstallHint').classList.add('hidden');
+  toast('App installed!');
+});
+
+// iOS Safari Add-to-Home-Screen hint (only when not installed and not dismissed)
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isSafari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+let iosDismissed = false;
+try { iosDismissed = localStorage.getItem(IOS_HINT_KEY) === '1'; } catch (e) {}
+if (isIOS && isSafari && !isStandalone() && !iosDismissed) {
+  $('#iosInstallHint').classList.remove('hidden');
+}
+$('#dismissIosHint').onclick = () => {
+  $('#iosInstallHint').classList.add('hidden');
+  try { localStorage.setItem(IOS_HINT_KEY, '1'); } catch (e) {}
+};
+
+// Service worker (only on HTTPS or localhost; skips safely under file://)
+const swAllowed = 'serviceWorker' in navigator
+  && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+if (swAllowed) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              toast('Update ready — reopen app');
+            }
+          });
+        });
+      })
+      .catch(() => {});
+  });
+}
+
+showTab('log');
+</script>
+</body>
+</html>
