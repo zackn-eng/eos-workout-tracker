@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EOS Workout Tracker</title>
-<meta name="description" content="Offline 12-week beginner full-body workout tracker for EOS Fitness.">
+<meta name="description" content="Offline workout tracker for EOS lifting, E-Machines, and LA Fitness swims.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f17">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,20 +22,23 @@
     --background:#ffffff; --foreground:#111827; --card:#f8fafc; --border:#d4d4d8;
     --muted-foreground:#6b7280; --primary:#2563eb; --primary-foreground:#ffffff;
     --success:#16a34a; --error:#dc2626; --chart-1:#2563eb;
+    --swim:#0284c7; --warning:#d97706;
   }
   @media (prefers-color-scheme: dark){
     :where(:root){
       --background:#0b0f17; --foreground:#e5e7eb; --card:#151b26; --border:#2a3342;
       --muted-foreground:#9ca3af; --primary:#3b82f6; --primary-foreground:#ffffff;
       --success:#22c55e; --error:#f87171; --chart-1:#60a5fa;
+      --swim:#38bdf8; --warning:#fbbf24;
     }
   }
 
   /* Base */
   *,*::before,*::after{box-sizing:border-box}
   body{margin:0;padding:0;background:var(--background);color:var(--foreground);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-  h1,h3,p{margin:0}
+  h1,h2,h3,p{margin:0}
   h1{font-size:20px;line-height:28px;font-weight:700}
+  h2{font-size:16px;line-height:24px;font-weight:700}
   h3{font-size:14px;font-weight:600}
   button,input,select,textarea{font:inherit;color:inherit;margin:0}
   button{cursor:pointer}
@@ -43,85 +46,125 @@
   input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
   /* Layout */
-  .app{max-width:48rem;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(96px,calc(80px + env(safe-area-inset-bottom))) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:16px}
+  .app{max-width:48rem;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(156px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
   .stack{display:flex;flex-direction:column;gap:12px}
   .stack-sm{display:flex;flex-direction:column;gap:8px}
   .stack-xs{display:flex;flex-direction:column;gap:6px}
   .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-  .hgroup{display:flex;flex-wrap:wrap;gap:8px}
+  .row-tight{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .hgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .hidden{display:none!important}
+  .flex1{flex:1;min-width:0}
 
   /* Typography */
   .xs{font-size:12px;line-height:16px}
   .sm{font-size:14px;line-height:20px}
-  .lg{font-size:18px;line-height:28px}
-  .num{font-size:24px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums}
+  .lg{font-size:18px;line-height:26px}
+  .num{font-size:22px;line-height:28px;font-weight:700;font-variant-numeric:tabular-nums}
   .bold{font-weight:700}
   .semibold{font-weight:600}
   .medium{font-weight:500}
   .normal{font-weight:400}
   .muted{color:var(--muted-foreground)}
   .nowrap{white-space:nowrap}
+  .mono{font-variant-numeric:tabular-nums}
 
   /* Surfaces & controls */
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
-  .btn{display:inline-block;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:12px;line-height:16px}
+  .card-current{border:2px solid var(--primary)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:12px;line-height:16px;cursor:pointer;white-space:nowrap}
+  .btn-sm{padding:4px 8px;font-size:12px;line-height:16px;border-radius:6px}
   .btn-accent{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
-  .btn-block{display:block;width:100%;padding:12px;border-radius:12px;font-weight:600;border:1px solid transparent}
+  .btn-swim{background:var(--swim);border-color:transparent;color:#fff}
+  .btn-danger{color:var(--error);border-color:var(--border);background:transparent}
+  .btn-block{display:block;width:100%;padding:12px;border-radius:12px;font-weight:600;border:1px solid transparent;cursor:pointer}
   .btn-primary{background:var(--primary);color:var(--primary-foreground)}
   .btn-outline{background:var(--card);border-color:var(--border)}
+  .btn-preset{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--background);font-size:13px;font-weight:600;cursor:pointer;flex:1;min-width:60px}
+  .btn-preset.active{background:var(--swim);border-color:transparent;color:#fff}
   .link-danger{align-self:flex-start;padding:0;border:0;background:none;color:var(--error);text-decoration:underline;font-size:12px;line-height:16px}
   .link-muted{padding:0;border:0;background:none;color:var(--muted-foreground);text-decoration:underline;font-size:12px;line-height:16px;white-space:nowrap}
   .install-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:12px;line-height:16px;color:var(--muted-foreground)}
-  .start-label{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
-  .date-input{padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground)}
+  .start-label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+  .date-input{padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground);font-size:13px}
+  .date-input-bg{background:var(--background)}
   .select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font-size:14px}
-  .select-sm{padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:14px;max-width:100%}
+  .select-sm{padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:13px;max-width:100%}
   .input{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);text-align:center;font-variant-numeric:tabular-nums}
+  .input-left{text-align:left;font-size:13px;padding:5px 8px}
+  .input-setting{width:100%;min-width:0;padding:5px 8px;border:1px dashed var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:12px}
   .notes{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:14px;resize:vertical}
   .field{display:flex;flex-direction:column;gap:4px}
-  .pill{font-size:12px;line-height:16px;padding:4px 8px;border-radius:9999px;border:1px solid var(--border);color:var(--muted-foreground)}
+  .pill{font-size:12px;line-height:16px;padding:3px 8px;border-radius:9999px;border:1px solid var(--border);color:var(--muted-foreground);white-space:nowrap}
   .pill-done{background:var(--success);border-color:transparent;color:#fff}
+  .pill-primary{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
 
-  /* Tabs */
+  /* Tabs & Segmented toggles */
   .tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow-x:auto;white-space:nowrap;font-size:14px}
   .tab{flex:1;padding:6px 12px;border:0;border-radius:6px;background:transparent}
   .tab-active{background:var(--primary);color:var(--primary-foreground)}
+  .seg{display:flex;gap:4px;padding:3px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600}
+  .seg-btn{flex:1;padding:6px 10px;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground)}
+  .seg-active{background:var(--primary);color:var(--primary-foreground)}
+  .seg-active-swim{background:var(--swim);color:#fff}
 
   /* Set logger */
   .set-row{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
   .set-row.single{grid-template-columns:2rem minmax(0,1fr)}
   .set-head{text-align:center}
 
-  /* Schedule */
-  .scroll-x{overflow-x:auto}
-  .sched{width:100%;border-collapse:collapse;font-size:14px}
-  .sched th{padding:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--muted-foreground)}
-  .sched th.left{text-align:left;padding-right:8px}
-  .sched tbody tr{border-top:1px solid var(--border)}
-  .sched td{padding:4px}
-  .sched td.wk{padding:6px 8px 6px 0;white-space:nowrap}
-  .cell{display:block;width:100%;padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:transparent;line-height:1.25}
-  .cell.done{background:var(--success);color:#fff;border-color:transparent}
-  .cell.today{border:2px solid var(--primary)}
-  .cell.past{opacity:.6}
+  /* Weekly overview */
+  .week-badges{display:flex;flex-wrap:wrap;gap:6px}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:var(--background);font-size:12px;line-height:16px;font-weight:600;cursor:pointer}
+  .badge-lift{background:var(--success);border-color:transparent;color:#fff}
+  .badge-swim{background:var(--swim);border-color:transparent;color:#fff}
+  .badge-open{color:var(--muted-foreground);border-style:dashed;font-weight:500}
+  .mini-track{flex:1;height:6px;border-radius:9999px;background:var(--border);overflow:hidden;min-width:64px}
+  .mini-fill{height:100%;background:var(--success)}
+  .mini-fill-swim{background:var(--swim)}
+  .goal-line{display:flex;align-items:center;gap:8px;font-size:12px}
+  .goal-line .lbl{min-width:68px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+
+  /* Swim list */
+  .swim-item{padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--background);display:flex;flex-direction:column;gap:4px}
 
   /* Progress */
   .track{height:8px;border-radius:9999px;background:var(--border);overflow:hidden}
   .fill{height:100%;background:var(--success)}
-  .empty{padding:32px 0;text-align:center}
+  .empty{padding:28px 0;text-align:center}
   .chart{display:block;width:100%;height:auto}
 
+  /* Rest Timer sticky bar */
+  .rest-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--border);padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -4px 16px rgba(0,0,0,.14)}
+  .rest-inner{max-width:48rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+  .rest-time{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:56px}
+  .rest-time.running{color:var(--primary)}
+  .rest-time.urgent{color:var(--warning)}
+  .rest-btns{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+  .rest-btn{padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);font-size:12px;font-weight:600;line-height:16px}
+  .rest-btn.active{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+  .auto-lbl{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted-foreground);cursor:pointer;padding-left:4px;white-space:nowrap}
+  .auto-lbl input{accent-color:var(--primary)}
+
+  /* Modal / drawer */
+  .modal-backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .modal{width:100%;max-width:44rem;max-height:88vh;overflow-y:auto;background:var(--background);border:1px solid var(--border);border-radius:14px;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+  .ed-row{border:1px solid var(--border);border-radius:10px;background:var(--card);padding:10px;display:flex;flex-direction:column;gap:8px}
+  .ed-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+
   /* Toast */
-  .toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:9999px;font-size:14px;background:var(--primary);color:var(--primary-foreground);box-shadow:0 10px 15px -3px rgba(0,0,0,.2),0 4px 6px -4px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:50;padding:8px 16px;border-radius:9999px;font-size:14px;background:var(--primary);color:var(--primary-foreground);box-shadow:0 10px 15px -3px rgba(0,0,0,.2),0 4px 6px -4px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+  .toast.low{bottom:max(16px,env(safe-area-inset-bottom))}
   .toast.show{opacity:1}
 
   @media (min-width:640px){
-    .app{padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(96px,calc(80px + env(safe-area-inset-bottom))) max(20px,env(safe-area-inset-left))}
-    .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .app{padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(140px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .modal-backdrop{align-items:center}
   }
 </style>
 </head>
@@ -133,11 +176,11 @@
     <div class="row">
       <div>
         <h1>🏋️ EOS Workout Tracker</h1>
-        <p class="xs muted">12-week beginner full-body · Mon / Wed / Fri · lb<span id="offlineTag" class="hidden"> · Offline</span></p>
+        <p class="xs muted">Flexible weekly training · Lifts + Swims · lb<span id="offlineTag" class="hidden"> · Offline</span></p>
       </div>
       <div class="hgroup">
-        <button id="installBtn" class="btn btn-accent hidden">Install</button>
-        <button id="exportBtn" class="btn">Export</button>
+        <button id="installBtn" class="btn btn-accent hidden" type="button">Install</button>
+        <button id="exportBtn" class="btn" type="button">Export</button>
         <label class="btn">Import
           <input id="importFile" type="file" accept="application/json" class="hidden">
         </label>
@@ -148,19 +191,19 @@
       <button id="dismissIosHint" class="link-muted" type="button">Dismiss</button>
     </div>
     <label class="start-label">
-      Program start (Monday):
+      Week 1 Monday:
       <input id="startDate" type="date" class="date-input">
     </label>
     <nav class="tabs">
-      <button data-tab="log" class="tab">Log</button>
-      <button data-tab="schedule" class="tab">Schedule</button>
-      <button data-tab="progress" class="tab">Progress</button>
+      <button data-tab="log" class="tab" type="button">Log</button>
+      <button data-tab="schedule" class="tab" type="button">Weekly</button>
+      <button data-tab="progress" class="tab" type="button">Progress</button>
     </nav>
   </header>
 
   <!-- Log -->
   <section id="tab-log" class="stack"></section>
-  <!-- Schedule -->
+  <!-- Weekly Log & Overview -->
   <section id="tab-schedule" class="stack hidden"></section>
   <!-- Progress -->
   <section id="tab-progress" class="stack hidden"></section>
@@ -168,19 +211,48 @@
   <p id="toast" class="toast"></p>
 </div>
 
+<!-- Sticky Rest Timer -->
+<div id="restBar" class="rest-bar">
+  <div class="rest-inner">
+    <span id="restTime" class="rest-time">Rest</span>
+    <div class="rest-btns">
+      <button type="button" class="rest-btn" data-rest="60">60s</button>
+      <button type="button" class="rest-btn" data-rest="75">75s</button>
+      <button type="button" class="rest-btn" data-rest="90">90s</button>
+      <button type="button" class="rest-btn" id="restPlus">+15s</button>
+      <button type="button" class="rest-btn" id="restReset">Reset</button>
+      <label class="auto-lbl" title="Auto-start rest timer when you log reps">
+        <input type="checkbox" id="restAuto"> Auto
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Editor Modal -->
+<div id="editorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <div class="modal" id="editorPanel"></div>
+</div>
+
 <script>
 const KEY = 'eos-tracker-v1';
+const TIMER_KEY = 'eos-tracker-timer';
 const IOS_HINT_KEY = 'eos-tracker-ios-hint-dismissed';
-const WEEKS = 12, DAYS = ['Mon','Wed','Fri'], DAY_OFF = [0,2,4];
-const SWITCH_WEEK = 5; // machine -> dumbbell switch for chest & shoulder press
+const BASE_WEEKS = 12;
+const SWITCH_WEEK = 5; // machine -> dumbbell switch for Workout A/B chest & shoulder press
+const DAY_OFF = [0, 2, 4]; // only used as fallback for legacy completed logs lacking L.date
+const SWIM_PRESETS = [400, 600, 800, 1000];
+const TEMPLATE_ORDER = ['A', 'B', 'E'];
+const TEMPLATE_LABELS = { A:'Workout A', B:'Workout B', E:'E-Machine Circuit' };
+const DEFAULT_GOALS = { lifts:3, swims:2 };
 
-// Each workout is a list of slots; a slot holds one or more week-bounded variants.
-// The slot index drives setsFor(); each variant has its own ID so history is tracked independently.
-const EX = {
+// Default workout templates: each is a list of slots holding week-bounded variants.
+// Keep A & B IDs unchanged for backward compatibility with eos-tracker-v1.
+// Open-ended Week 5+ variants use null as upper bound so Week 13+ keeps using them.
+const DEFAULT_EX = {
   A: [
     [{id:'legpress', name:'Leg Press', lo:10, hi:12, inc:10, type:'w'}],
     [{id:'chest_machine', name:'Chest Press (Machine)', weeks:[1,SWITCH_WEEK-1], lo:10, hi:12, inc:5, type:'w'},
-     {id:'chest_db', name:'Dumbbell Bench Press', weeks:[SWITCH_WEEK,WEEKS], lo:10, hi:12, inc:5, type:'w'}],
+     {id:'chest_db', name:'Dumbbell Bench Press', weeks:[SWITCH_WEEK,null], lo:10, hi:12, inc:5, type:'w'}],
     [{id:'pulldown', name:'Lat Pulldown', lo:10, hi:12, inc:5, type:'w'}],
     [{id:'rdl', name:'Dumbbell Romanian Deadlift', lo:10, hi:10, inc:10, type:'w'}],
     [{id:'plank', name:'Plank', lo:20, hi:40, inc:5, type:'t'}],
@@ -189,24 +261,118 @@ const EX = {
     [{id:'goblet', name:'Goblet Squat', lo:10, hi:12, inc:10, type:'w'}],
     [{id:'row', name:'Seated Cable Row', lo:10, hi:12, inc:5, type:'w'}],
     [{id:'shoulder_machine', name:'Shoulder Press (Machine)', weeks:[1,SWITCH_WEEK-1], lo:10, hi:12, inc:5, type:'w'},
-     {id:'shoulder_db', name:'Seated Dumbbell Shoulder Press', weeks:[SWITCH_WEEK,WEEKS], lo:10, hi:12, inc:5, type:'w'}],
+     {id:'shoulder_db', name:'Seated Dumbbell Shoulder Press', weeks:[SWITCH_WEEK,null], lo:10, hi:12, inc:5, type:'w'}],
     [{id:'legcurl', name:'Leg Curl', lo:12, hi:12, inc:10, type:'w'}],
     [{id:'deadbug', name:'Dead Bug (per side)', lo:10, hi:10, inc:0, type:'bw'}],
+  ],
+  E: [
+    [{id:'em_chest', name:'E-Chest Press', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
+    [{id:'em_row', name:'E-Seated Row', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
+    [{id:'em_legpress', name:'E-Leg Press', lo:10, hi:12, inc:10, type:'w', defaultSets:3}],
+    [{id:'em_shoulder', name:'E-Shoulder Press', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
+    [{id:'em_pulldown', name:'E-Lat Pulldown', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
+    [{id:'em_legcurl', name:'E-Leg Curl', lo:12, hi:12, inc:10, type:'w', defaultSets:3}],
   ]
 };
-Object.values(EX).forEach(slots => slots.forEach((slot, idx) => slot.forEach(e => { e.slot = idx; })));
-const ALL_EX = Object.values(EX).flat(2);
-function exercisesFor(type, week){
-  return EX[type].map(slot => slot.find(e => !e.weeks || (week >= e.weeks[0] && week <= e.weeks[1])));
-}
+const EX = DEFAULT_EX; // alias for compatibility
 
 // ---------- helpers ----------
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = x => JSON.parse(JSON.stringify(x));
 const blank = v => v === '' || v == null;
+const isISO = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const hasReps = x => !!x && !blank(x.r);
 const isEmptySet = x => !x || (blank(x.w) && blank(x.r));
+const validPosNum = v => { if (blank(v)) return false; const n = Number(v); return Number.isFinite(n) && n > 0; };
+const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+const slug = s => String(s || 'ex').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,18) || 'ex';
 
-// ---------- legacy migration (chest/shoulder -> *_machine / *_db) ----------
+function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(d, n){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+function today0(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+function fmt(d){ return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function dayDiff(aStr, bStr){
+  const [ay,am,ad] = aStr.split('-').map(Number);
+  const [by,bm,bd] = bStr.split('-').map(Number);
+  return Math.round((Date.UTC(ay,am-1,ad) - Date.UTC(by,bm-1,bd)) / 86400000);
+}
+function weekOfDate(dateStr){ return Math.floor(dayDiff(dateStr, state.start) / 7) + 1; }
+function weekRange(w){
+  const mon = addDays(parseISO(state.start), (w - 1) * 7);
+  const sun = addDays(mon, 6);
+  return `${fmt(mon)}–${fmt(sun)}`;
+}
+
+// ---------- template helpers ----------
+function normalizeSlots(raw){
+  if (!Array.isArray(raw)) return null;
+  const out = raw.map((slot, idx) => {
+    const arr = Array.isArray(slot) ? slot : [slot];
+    return arr.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && e.id).map(e => ({
+      id: e.id,
+      name: typeof e.name === 'string' ? e.name : e.id,
+      lo: Math.max(1, Math.round(Number(e.lo) || 10)),
+      hi: Math.max(Math.max(1, Math.round(Number(e.lo) || 10)), Math.round(Number(e.hi) || Number(e.lo) || 10)),
+      inc: Math.max(0, Number.isFinite(Number(e.inc)) ? Number(e.inc) : 5),
+      type: (e.type === 't' || e.type === 'bw') ? e.type : 'w',
+      ...(Array.isArray(e.weeks) ? { weeks: [Number(e.weeks[0]) || 1, e.weeks[1] == null ? null : Number(e.weeks[1])] } : {}),
+      ...(Number.isInteger(e.defaultSets) && e.defaultSets > 0 ? { defaultSets: e.defaultSets } : {}),
+      ...(Number.isInteger(e.sets) && e.sets > 0 ? { sets: e.sets } : {}),
+      slot: idx,
+    }));
+  }).filter(slot => slot.length > 0);
+  return out.length ? out : null;
+}
+function getTemplate(type){
+  const t = TEMPLATE_ORDER.includes(type) ? type : 'A';
+  const custom = state && state.customEx ? normalizeSlots(state.customEx[t]) : null;
+  const base = custom || clone(DEFAULT_EX[t]);
+  base.forEach((slot, idx) => slot.forEach(e => { e.slot = idx; }));
+  return base;
+}
+function variantActiveInWeek(e, week){
+  if (!Array.isArray(e.weeks)) return true;
+  const [lo, hi] = e.weeks;
+  return week >= lo && (hi == null || week <= hi);
+}
+function exercisesFor(type, week){
+  return getTemplate(type).map(slot => slot.find(e => variantActiveInWeek(e, week)) || slot[slot.length - 1]);
+}
+function allExercises(){
+  const map = new Map();
+  const add = (e, group) => {
+    if (!e || !e.id) return;
+    if (!map.has(e.id)) map.set(e.id, { ...e, group });
+  };
+  ['A', 'B'].forEach(t => DEFAULT_EX[t].forEach(slot => slot.forEach(e => add(e, 'AB'))));
+  DEFAULT_EX.E.forEach(slot => slot.forEach(e => add(e, 'E')));
+  if (state && state.customEx) {
+    TEMPLATE_ORDER.forEach(t => {
+      const slots = normalizeSlots(state.customEx[t]);
+      if (slots) slots.forEach(slot => slot.forEach(e => {
+        if (map.has(e.id)) map.set(e.id, { ...map.get(e.id), ...e });
+        else add(e, t === 'E' ? 'E' : 'custom');
+      }));
+    });
+  }
+  if (state && state.logs) {
+    Object.values(state.logs).forEach(L => {
+      if (!L || !L.ex || typeof L.ex !== 'object') return;
+      Object.entries(L.ex).forEach(([id, sets]) => {
+        if (!map.has(id) && Array.isArray(sets) && sets.some(x => !isEmptySet(x))) {
+          add({ id, name: id.replace(/_/g, ' '), lo: 10, hi: 12, inc: 5, type: 'w', slot: 0 }, 'custom');
+        }
+      });
+    });
+  }
+  return [...map.values()];
+}
+let ALL_EX = [];
+function refreshAllEx(){ ALL_EX = allExercises(); }
+
+// ---------- legacy migration (eos-tracker-v1 -> v2 compatible fields) ----------
 const LEGACY_IDS = { chest:['chest_machine','chest_db'], shoulder:['shoulder_machine','shoulder_db'] };
 function mergeSets(cur, legacy){ // never discards logged data
   if (!Array.isArray(legacy)) return cur !== undefined ? cur : legacy;
@@ -215,8 +381,29 @@ function mergeSets(cur, legacy){ // never discards logged data
   legacy.forEach((x, k) => { if (isEmptySet(out[k]) && !isEmptySet(x)) out[k] = x; });
   return out;
 }
+function maxWeekFromLogs(logs){
+  let maxW = BASE_WEEKS;
+  Object.keys(logs || {}).forEach(k => {
+    const i = Number(k);
+    if (Number.isInteger(i) && i >= 0) maxW = Math.max(maxW, Math.floor(i / 3) + 1);
+  });
+  return maxW;
+}
+function sanitizeSwim(sw){
+  if (!sw || typeof sw !== 'object') return null;
+  const meters = Math.max(0, Number(sw.meters) || 0);
+  return {
+    id: typeof sw.id === 'string' && sw.id ? sw.id : uid('swim'),
+    date: isISO(sw.date) ? sw.date : iso(today0()),
+    location: typeof sw.location === 'string' && sw.location.trim() ? sw.location : 'LA Fitness',
+    meters: meters || '',
+    laps: blank(sw.laps) ? '' : Math.max(0, Math.round(Number(sw.laps) || 0)),
+    minutes: blank(sw.minutes) ? '' : Math.max(0, Number(sw.minutes) || 0),
+    notes: typeof sw.notes === 'string' ? sw.notes : '',
+  };
+}
 function migrateState(s){ // idempotent; returns null for an invalid shape
-  if (!s || typeof s !== 'object' || typeof s.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.start)) return null;
+  if (!s || typeof s !== 'object' || !isISO(s.start)) return null;
   if (!s.logs || typeof s.logs !== 'object' || Array.isArray(s.logs)) return null;
   for (const [key, L] of Object.entries(s.logs)) {
     const i = Number(key);
@@ -228,58 +415,184 @@ function migrateState(s){ // idempotent; returns null for an invalid shape
       L.ex[target] = mergeSets(L.ex[target], L.ex[old]);
       delete L.ex[old];
     }
+    if (L.type && !TEMPLATE_ORDER.includes(L.type)) delete L.type;
+    if (L.date && !isISO(L.date)) delete L.date;
   }
+  const g = s.goals && typeof s.goals === 'object' ? s.goals : {};
+  s.goals = {
+    lifts: Number.isInteger(Number(g.lifts)) && Number(g.lifts) >= 0 && !blank(g.lifts) ? Number(g.lifts) : DEFAULT_GOALS.lifts,
+    swims: Number.isInteger(Number(g.swims)) && Number(g.swims) >= 0 && !blank(g.swims) ? Number(g.swims) : DEFAULT_GOALS.swims,
+  };
+  s.swims = Array.isArray(s.swims) ? s.swims.map(sanitizeSwim).filter(Boolean) : [];
+  const cleanCustom = {};
+  if (s.customEx && typeof s.customEx === 'object' && !Array.isArray(s.customEx)) {
+    TEMPLATE_ORDER.forEach(t => {
+      const slots = normalizeSlots(s.customEx[t]);
+      if (slots) cleanCustom[t] = slots;
+    });
+  }
+  s.customEx = cleanCustom;
+  const cleanSettings = {};
+  if (s.exSettings && typeof s.exSettings === 'object' && !Array.isArray(s.exSettings)) {
+    Object.entries(s.exSettings).forEach(([k, v]) => { if (typeof v === 'string' && v !== '') cleanSettings[k] = v; });
+  }
+  s.exSettings = cleanSettings;
+  s.totalWeeks = Math.max(BASE_WEEKS, Math.round(Number(s.totalWeeks) || BASE_WEEKS), maxWeekFromLogs(s.logs));
+  s.timerSec = [60, 75, 90].includes(Number(s.timerSec)) ? Number(s.timerSec) : 90;
+  s.timerAuto = s.timerAuto === true;
   return s;
 }
 function importState(text){ const s = migrateState(JSON.parse(text)); if (!s) throw new Error('invalid backup'); return s; }
 
 // ---------- state ----------
-function mondayOf(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
-function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function freshState(startStr){
+  return {
+    start: startStr || iso(mondayOf(new Date())),
+    totalWeeks: BASE_WEEKS,
+    goals: { ...DEFAULT_GOALS },
+    logs: {},
+    swims: [],
+    customEx: {},
+    exSettings: {},
+    timerSec: 90,
+    timerAuto: false,
+  };
+}
 function load(){
   try { const s = migrateState(JSON.parse(localStorage.getItem(KEY))); if (s) return s; } catch(e) {}
-  return { start: iso(mondayOf(new Date())), logs: {} };
+  return freshState();
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 let state = load();
+refreshAllEx();
 try { if (localStorage.getItem(KEY) !== null) save(); } catch(e) {} // persist migrated data once
 
-// ---------- schedule helpers ----------
-const sessions = [];
-for(let w=0; w<WEEKS; w++) for(let d=0; d<3; d++){ const i=w*3+d; sessions.push({i, week:w+1, day:d, type: i%2===0?'A':'B'}); }
-function dateOf(s){ const x=parseISO(state.start); x.setDate(x.getDate()+(s.week-1)*7+DAY_OFF[s.day]); return x; }
-function fmt(d){ return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
-function phase(w){ return w<=4?'Learn':w<=8?'Build':'Progress'; }
-function setsFor(w, idx){ if(w<=2) return 2; if(w<=8) return 3; return idx<2?4:3; }
+// ---------- flexible schedule helpers ----------
+function totalWeeks(){ return Math.max(BASE_WEEKS, Number(state.totalWeeks) || BASE_WEEKS, maxWeekFromLogs(state.logs)); }
+function sessionType(i){
+  const t = state.logs[i]?.type;
+  return TEMPLATE_ORDER.includes(t) ? t : (i % 2 === 0 ? 'A' : 'B');
+}
+function sessionMeta(i){ return { i, week: Math.floor(i / 3) + 1, slotInWeek: i % 3, type: sessionType(i) }; }
+function getSessions(){
+  const n = totalWeeks() * 3, out = [];
+  for (let i = 0; i < n; i++) out.push(sessionMeta(i));
+  return out;
+}
+let sessions = getSessions();
+function syncSessions(){ sessions = getSessions(); }
+
+function phase(w){ return w<=4?'Learn':w<=8?'Build':w<=12?'Progress':'Continue'; }
+function setsFor(w, idx, ex){
+  if (ex && Number.isInteger(ex.sets) && ex.sets > 0) return ex.sets;
+  if (ex && Number.isInteger(ex.defaultSets) && ex.defaultSets > 0) return ex.defaultSets;
+  if (w <= 2) return 2;
+  if (w <= 8) return 3;
+  return idx < 2 ? 4 : 3;
+}
 function cardioTarget(w){ return w<=4?'10':w<=8?'15':'15–20'; }
 function log(i){
-  const L = state.logs[i] || (state.logs[i] = {done:false, ex:{}, cardio:'', sauna:'', notes:''});
+  const L = state.logs[i] || (state.logs[i] = { done:false, ex:{}, cardio:'', sauna:'', notes:'' });
   if (!L.ex || typeof L.ex !== 'object') L.ex = {};
   return L;
 }
-function today0(){ const t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
-function defaultSession(){
-  const t=today0();
-  const s = sessions.find(s=> !state.logs[s.i]?.done && dateOf(s)>=t) || sessions.find(s=>!state.logs[s.i]?.done);
-  return s ? s.i : 0;
+function effectiveDate(i){
+  const L = state.logs[i];
+  if (!L) return '';
+  if (isISO(L.date)) return L.date;
+  if (L.done) return iso(addDays(parseISO(state.start), Math.floor(i / 3) * 7 + DAY_OFF[i % 3]));
+  return '';
 }
+function defaultSession(){
+  const list = getSessions();
+  const s = list.find(x => !state.logs[x.i]?.done);
+  return s ? s.i : Math.max(0, list.length - 1);
+}
+function addWeek(){
+  state.totalWeeks = totalWeeks() + 1;
+  syncSessions();
+  save();
+  toast(`Added Week ${state.totalWeeks}`);
+  return (state.totalWeeks - 1) * 3;
+}
+function weeklyStats(w){
+  const lifts = [];
+  Object.entries(state.logs).forEach(([k, L]) => {
+    const i = Number(k);
+    if (!Number.isInteger(i) || i < 0 || !L?.done) return;
+    const d = effectiveDate(i);
+    if (d && weekOfDate(d) === w) lifts.push({ i, date: d, type: sessionType(i) });
+  });
+  lifts.sort((a, b) => a.date.localeCompare(b.date) || a.i - b.i);
+  const swims = (state.swims || []).filter(sw => isISO(sw.date) && weekOfDate(sw.date) === w);
+  swims.sort((a, b) => a.date.localeCompare(b.date));
+  const meters = swims.reduce((acc, sw) => acc + (Number(sw.meters) || 0), 0);
+  return { lifts, swims, meters };
+}
+function meetsGoals(st){
+  return st.lifts.length >= state.goals.lifts && st.swims.length >= state.goals.swims;
+}
+function weeklyStreak(){
+  if (state.goals.lifts <= 0 && state.goals.swims <= 0) return 0;
+  const curW = weekOfDate(iso(today0()));
+  if (curW < 1) return 0;
+  let w = curW;
+  if (!meetsGoals(weeklyStats(curW))) w = curW - 1; // never break streak on current in-progress week
+  let streak = 0;
+  while (w >= 1 && meetsGoals(weeklyStats(w))) { streak++; w--; }
+  return streak;
+}
+
 let current = defaultSession();
+let logMode = 'lift'; // 'lift' | 'swim'
+let editingSwimId = null;
+let swimDraft = null;
+let swimLapsAuto = false;
+
+function defaultSwimDraft(){
+  const lastLoc = state.swims && state.swims.length ? state.swims[state.swims.length - 1].location : 'LA Fitness';
+  return { date: iso(today0()), location: lastLoc || 'LA Fitness', meters: '', laps: '', minutes: '', notes: '' };
+}
 
 // ---------- progression ----------
 function lastPerf(exId, beforeIdx){
-  for(let i=beforeIdx-1;i>=0;i--){ const sets=state.logs[i]?.ex?.[exId]; if(Array.isArray(sets) && sets.some(hasReps)) return {i, sets}; }
-  return null;
+  const curDate = state.logs[beforeIdx]?.date || '';
+  const cands = [];
+  for (const [k, L] of Object.entries(state.logs)) {
+    const i = Number(k);
+    if (!Number.isInteger(i) || i < 0 || i === beforeIdx) continue;
+    const sets = L?.ex?.[exId];
+    if (!Array.isArray(sets) || !sets.some(hasReps)) continue;
+    const candDate = isISO(L.date) ? L.date : '';
+    if (curDate && candDate) {
+      if (candDate < curDate || (candDate === curDate && i < beforeIdx)) cands.push({ i, sets, candDate });
+    } else if (i < beforeIdx) {
+      cands.push({ i, sets, candDate });
+    }
+  }
+  if (!cands.length) return null;
+  cands.sort((a, b) => {
+    if (a.candDate && b.candDate && a.candDate !== b.candDate) return b.candDate.localeCompare(a.candDate);
+    return b.i - a.i;
+  });
+  return { i: cands[0].i, sets: cands[0].sets };
 }
 function firstTimeHint(ex){
   if (ex.type==='w') return `First time: pick a weight you can do for ${ex.lo} reps with 2–3 reps left in the tank.`;
   if (ex.type==='t') return `Start with what you can hold with good form (aim for ${ex.lo}s).`;
   return 'Slow and controlled; lower back stays flat.';
 }
+function prevPlannedSets(prevIdx, ex){
+  const meta = sessionMeta(prevIdx);
+  const prevList = exercisesFor(meta.type, meta.week);
+  const matchIdx = prevList.findIndex(e => e.id === ex.id);
+  if (matchIdx >= 0) return setsFor(meta.week, matchIdx, prevList[matchIdx]);
+  return setsFor(meta.week, ex.slot ?? 0, ex);
+}
 function suggestion(ex, sessionIdx){
   const p = lastPerf(ex.id, sessionIdx);
   if (!p) return firstTimeHint(ex);
-  const planned = setsFor(sessions[p.i].week, ex.slot);  // previous session's own plan
+  const planned = prevPlannedSets(p.i, ex);
   const filled = p.sets.slice(0, planned).filter(hasReps);
   const complete = filled.length >= planned;
   const repsOk = complete && filled.every(x => Number(x.r) >= ex.hi);
@@ -306,45 +619,216 @@ function suggestion(ex, sessionIdx){
   return `Last time: ${best} reps/side. Focus on slow control.`;
 }
 
-// ---------- UI ----------
-const $ = s=>document.querySelector(s);
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1800); }
+// ---------- UI helpers ----------
+const $ = s => document.querySelector(s);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2000); }
+function activeTab(){ return document.querySelector('.tab-active')?.dataset.tab || 'log'; }
+
+// ---------- Rest Timer (timestamp-based, survives screen lock / reload) ----------
+let timerState = { endMs: 0, dur: 90 };
+try {
+  const saved = JSON.parse(localStorage.getItem(TIMER_KEY));
+  if (saved && Number.isFinite(saved.endMs) && saved.endMs > 0) timerState = saved;
+} catch (e) {}
+let audioCtx = null;
+function ensureAudio(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  } catch (e) {}
+}
+function playChime(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime;
+    [660, 880].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.18);
+      gain.gain.setValueAtTime(0.001, now + i * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.18 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.25);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.18); osc.stop(now + i * 0.18 + 0.26);
+    });
+  } catch (e) {}
+}
+function saveTimer(){ try { if (timerState.endMs) localStorage.setItem(TIMER_KEY, JSON.stringify(timerState)); else localStorage.removeItem(TIMER_KEY); } catch (e) {} }
+function fmtSec(sec){ const s = Math.max(0, Math.ceil(sec)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function syncRestBarVisibility(){
+  const running = timerState.endMs > Date.now();
+  const show = running || (activeTab() === 'log' && logMode === 'lift');
+  $('#restBar').classList.toggle('hidden', !show);
+  $('#toast').classList.toggle('low', !show);
+}
+function tickRestTimer(){
+  const el = $('#restTime');
+  if (!timerState.endMs) {
+    el.textContent = 'Rest';
+    el.className = 'rest-time';
+    syncRestBarVisibility();
+    return;
+  }
+  const rem = (timerState.endMs - Date.now()) / 1000;
+  if (rem <= 0) {
+    timerState.endMs = 0;
+    saveTimer();
+    el.textContent = '0:00';
+    el.className = 'rest-time urgent';
+    try { navigator.vibrate?.([200, 100, 200]); } catch (e) {}
+    playChime();
+    toast('Rest complete — next set!');
+    setTimeout(() => { if (!timerState.endMs) { el.textContent = 'Rest'; el.className = 'rest-time'; syncRestBarVisibility(); } }, 2200);
+    return;
+  }
+  el.textContent = fmtSec(rem);
+  el.className = 'rest-time ' + (rem <= 10 ? 'urgent' : 'running');
+  syncRestBarVisibility();
+}
+function startRest(sec){
+  ensureAudio();
+  const d = Math.max(15, Number(sec) || state.timerSec || 90);
+  if ([60, 75, 90].includes(d)) { state.timerSec = d; save(); }
+  timerState = { endMs: Date.now() + d * 1000, dur: d };
+  saveTimer();
+  updateRestActiveBtn();
+  tickRestTimer();
+}
+function addRest(delta){
+  ensureAudio();
+  if (timerState.endMs > Date.now()) timerState.endMs += delta * 1000;
+  else timerState = { endMs: Date.now() + (state.timerSec + delta) * 1000, dur: state.timerSec + delta };
+  saveTimer();
+  tickRestTimer();
+}
+function resetRest(){
+  timerState.endMs = 0;
+  saveTimer();
+  tickRestTimer();
+}
+function updateRestActiveBtn(){
+  document.querySelectorAll('[data-rest]').forEach(b => b.classList.toggle('active', Number(b.dataset.rest) === Number(state.timerSec)));
+}
+document.querySelectorAll('[data-rest]').forEach(b => b.onclick = () => startRest(Number(b.dataset.rest)));
+$('#restPlus').onclick = () => addRest(15);
+$('#restReset').onclick = resetRest;
+$('#restAuto').checked = !!state.timerAuto;
+$('#restAuto').onchange = e => { ensureAudio(); state.timerAuto = !!e.target.checked; save(); toast(state.timerAuto ? 'Auto-start timer enabled' : 'Auto-start timer off'); };
+updateRestActiveBtn();
+setInterval(tickRestTimer, 250);
+document.addEventListener('visibilitychange', tickRestTimer);
+window.addEventListener('focus', tickRestTimer);
+
+// ---------- Log tab ----------
+function copyLastWeights(ex, idx){
+  const p = lastPerf(ex.id, idx);
+  if (!p) return 0;
+  const srcWeights = p.sets.map(x => validPosNum(x?.w) ? String(x.w) : '');
+  const fallback = [...srcWeights].reverse().find(Boolean) || '';
+  if (!fallback) return 0;
+  const L = log(idx);
+  const arr = Array.isArray(L.ex[ex.id]) ? L.ex[ex.id] : (L.ex[ex.id] = []);
+  const n = setsFor(sessionMeta(idx).week, ex.slot, ex);
+  let filledCount = 0;
+  for (let k = 0; k < n; k++) {
+    arr[k] = arr[k] || { w:'', r:'' };
+    if (blank(arr[k].w)) {
+      arr[k].w = srcWeights[k] || fallback;
+      filledCount++;
+    }
+  }
+  if (filledCount > 0) save();
+  return filledCount;
+}
 
 function renderLog(){
+  syncSessions();
+  const toggleHtml = `<div class="seg">
+    <button type="button" data-mode="lift" class="seg-btn${logMode==='lift'?' seg-active':''}">🏋️ Lift</button>
+    <button type="button" data-mode="swim" class="seg-btn${logMode==='swim'?' seg-active-swim':''}">🏊 Swim</button>
+  </div>`;
+
+  if (logMode === 'swim') renderSwimLog(toggleHtml);
+  else renderLiftLog(toggleHtml);
+  $('#tab-log').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    logMode = b.dataset.mode;
+    if (logMode === 'swim' && !swimDraft) swimDraft = defaultSwimDraft();
+    renderLog();
+    syncRestBarVisibility();
+  });
+  syncRestBarVisibility();
+}
+
+function renderLiftLog(toggleHtml){
+  if (current >= sessions.length) current = Math.max(0, sessions.length - 1);
   const s = sessions[current], L = log(current), w = s.week;
-  const opts = sessions.map(x=>`<option value="${x.i}" ${x.i===current?'selected':''}>${state.logs[x.i]?.done?'✅ ':''}Wk ${x.week} · ${DAYS[x.day]} ${fmt(dateOf(x))} · Workout ${x.type}</option>`).join('');
-  const exHtml = exercisesFor(s.type, w).map((ex,idx)=>{
-    const n = setsFor(w, idx), sets = Array.isArray(L.ex[ex.id]) ? L.ex[ex.id] : [];
+  const allDone = sessions.every(x => state.logs[x.i]?.done);
+  const opts = sessions.map(x => {
+    const done = state.logs[x.i]?.done;
+    const dStr = done && effectiveDate(x.i) ? ` · ${fmt(parseISO(effectiveDate(x.i)))}` : '';
+    return `<option value="${x.i}" ${x.i===current?'selected':''}>${done?'✅ ':''}Wk ${x.week} · Lift ${x.slotInWeek+1} · ${TEMPLATE_LABELS[x.type]}${dStr}</option>`;
+  }).join('') + `<option value="__add_week__">+ Add Week ${totalWeeks()+1}…</option>`;
+
+  const typeOpts = TEMPLATE_ORDER.map(t => `<option value="${t}" ${t===s.type?'selected':''}>${TEMPLATE_LABELS[t]}</option>`).join('');
+  const exList = exercisesFor(s.type, w);
+  const exHtml = exList.map((ex, idx) => {
+    const n = setsFor(w, idx, ex);
+    const sets = Array.isArray(L.ex[ex.id]) ? L.ex[ex.id] : [];
     const unit = ex.type==='t' ? 's' : 'reps';
     const range = ex.lo===ex.hi ? ex.lo : `${ex.lo}–${ex.hi}`;
-    let rows='';
-    for(let k=0;k<n;k++){
-      const v = sets[k] || {w:'',r:''};
+    const prev = ex.type === 'w' ? lastPerf(ex.id, current) : null;
+    const canCopy = !!(prev && prev.sets.some(x => validPosNum(x?.w)));
+    const setting = state.exSettings[ex.id] || '';
+    let rows = '';
+    for (let k = 0; k < n; k++) {
+      const v = sets[k] || { w:'', r:'' };
       rows += `<div class="set-row${ex.type==='w'?'':' single'}">
         <span class="xs muted">S${k+1}</span>
-        ${ex.type==='w'?`<input inputmode="decimal" type="number" placeholder="lb" data-ex="${ex.id}" data-set="${k}" data-f="w" value="${esc(v.w)}" class="input">`:''}
-        <input inputmode="numeric" type="number" placeholder="${unit}" data-ex="${ex.id}" data-set="${k}" data-f="r" value="${esc(v.r)}" class="input">
+        ${ex.type==='w'?`<input inputmode="decimal" type="number" placeholder="lb" data-ex="${esc(ex.id)}" data-set="${k}" data-f="w" value="${esc(v.w)}" class="input">`:''}
+        <input inputmode="numeric" type="number" placeholder="${unit}" data-ex="${esc(ex.id)}" data-set="${k}" data-f="r" value="${esc(v.r)}" class="input">
       </div>`;
     }
     return `<div class="card stack-sm">
       <div class="card-head">
         <h3>${idx+1}. ${esc(ex.name)}</h3>
-        <span class="xs muted nowrap">${n} × ${range} ${unit}</span>
+        <div class="hgroup">
+          ${canCopy?`<button type="button" class="btn btn-sm" data-copy="${esc(ex.id)}">Copy last</button>`:''}
+          <span class="xs muted nowrap">${n} × ${range} ${unit}</span>
+        </div>
       </div>
       <p class="xs muted">${esc(suggestion(ex, current))}</p>
+      <input type="text" class="input-setting" data-setting="${esc(ex.id)}" placeholder="Seat / pin setting…" value="${esc(setting)}" aria-label="${esc(ex.name)} setting">
       ${ex.type==='w'?`<div class="set-row xs muted set-head"><span></span><span>Weight (lb)</span><span>Reps</span></div>`:''}
       <div class="stack-xs">${rows}</div>
     </div>`;
   }).join('');
 
+  const dateVal = isISO(L.date) ? L.date : iso(today0());
+  const addBanner = allDone ? `<div class="card row"><span class="sm">All ${totalWeeks()} weeks finished!</span><button type="button" id="addWeekLogBtn" class="btn btn-accent">+ Start Week ${totalWeeks()+1}</button></div>` : '';
+
   $('#tab-log').innerHTML = `
+    ${toggleHtml}
+    ${addBanner}
     <select id="sessionSel" class="select">${opts}</select>
-    <div class="card row">
-      <div>
-        <div class="lg bold">Workout ${s.type} <span class="sm normal muted">· Week ${w} (${phase(w)} phase)</span></div>
-        <div class="xs muted">Warm-up 5–8 min → lifts (rest 60–90s) → cardio ${cardioTarget(w)} min → stretch / sauna</div>
+    <div class="card stack-sm">
+      <div class="row">
+        <div>
+          <div class="lg bold">${TEMPLATE_LABELS[s.type]} <span class="sm normal muted">· Week ${w} (${phase(w)})</span></div>
+          <div class="xs muted">Warm-up 5–8 min → lifts (rest 60–90s) → cardio ${cardioTarget(w)} min → stretch / sauna</div>
+        </div>
+        <span class="pill${L.done?' pill-done':''}">${L.done?'Completed':'Not done'}</span>
       </div>
-      <span class="pill${L.done?' pill-done':''}">${L.done?'Completed':'Not done'}</span>
+      <div class="row-tight">
+        <select id="typeSel" class="select-sm" aria-label="Workout type">${typeOpts}</select>
+        <input id="sessionDate" type="date" class="date-input date-input-bg" value="${esc(dateVal)}" aria-label="Session date">
+        <button type="button" id="editExBtn" class="btn">Edit Exercises</button>
+      </div>
     </div>
     ${exHtml}
     <div class="card stack-sm">
@@ -353,128 +837,582 @@ function renderLog(){
         <label class="field">Cardio (min, target ${cardioTarget(w)})<input type="number" inputmode="numeric" data-misc="cardio" value="${esc(L.cardio)}" class="input"></label>
         <label class="field">Sauna (min, 10–15)<input type="number" inputmode="numeric" data-misc="sauna" value="${esc(L.sauna)}" class="input"></label>
       </div>
-      <textarea data-misc="notes" rows="2" placeholder="Notes (seat settings, how it felt…)" class="notes">${esc(L.notes)}</textarea>
+      <textarea data-misc="notes" rows="2" placeholder="Notes (how it felt, adjustments…)" class="notes">${esc(L.notes)}</textarea>
     </div>
-    <button id="doneBtn" class="btn-block ${L.done?'btn-outline':'btn-primary'}">${L.done?'↩︎ Mark as not done':'✅ Complete workout'}</button>`;
+    <button id="doneBtn" type="button" class="btn-block ${L.done?'btn-outline':'btn-primary'}">${L.done?'↩︎ Mark as not done':'✅ Complete workout'}</button>`;
 
-  $('#sessionSel').onchange = e=>{ current=Number(e.target.value); renderLog(); };
-  $('#doneBtn').onclick = ()=>{
-    L.done=!L.done; if(L.done) L.date=iso(new Date()); save();
-    toast(L.done?'Nice work! 💪 Workout saved':'Marked as not done');
+  if ($('#addWeekLogBtn')) $('#addWeekLogBtn').onclick = () => { current = addWeek(); renderLog(); };
+  $('#sessionSel').onchange = e => {
+    if (e.target.value === '__add_week__') { current = addWeek(); renderLog(); return; }
+    current = Number(e.target.value); renderLog();
+  };
+  $('#typeSel').onchange = e => {
+    L.type = e.target.value;
+    save();
+    toast(`Switched to ${TEMPLATE_LABELS[L.type]}`);
     renderLog();
   };
-  $('#tab-log').querySelectorAll('input[data-ex]').forEach(inp=> inp.oninput = e=>{
-    const t=e.target, arr = Array.isArray(L.ex[t.dataset.ex]) ? L.ex[t.dataset.ex] : (L.ex[t.dataset.ex]=[]);
-    const k=Number(t.dataset.set); arr[k] = arr[k] || {w:'',r:''}; arr[k][t.dataset.f] = t.value; save();
-  });
-  $('#tab-log').querySelectorAll('[data-misc]').forEach(inp=> inp.oninput = e=>{ L[e.target.dataset.misc]=e.target.value; save(); });
-}
-
-function renderSchedule(){
-  const t=today0();
-  let html = `<div class="card scroll-x"><table class="sched">
-    <thead><tr><th class="left">Week</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
-  for(let w=1; w<=WEEKS; w++){
-    html += `<tr><td class="wk"><div class="medium">Wk ${w}</div><div class="xs muted">${phase(w)}</div></td>`;
-    for(let d=0; d<3; d++){
-      const s=sessions[(w-1)*3+d], dt=dateOf(s), done=state.logs[s.i]?.done, isToday=+dt===+t, past=dt<t;
-      const cls = done ? 'done' : isToday ? 'today' : past ? 'past' : '';
-      html += `<td><button data-go="${s.i}" class="cell ${cls}">
-        <div class="bold">${done?'✓ ':''}${s.type}</div><div class="xs">${fmt(dt)}</div></button></td>`;
+  $('#sessionDate').onchange = e => {
+    if (!isISO(e.target.value)) return;
+    L.date = e.target.value;
+    save();
+  };
+  $('#editExBtn').onclick = () => openEditor(s.type);
+  $('#doneBtn').onclick = () => {
+    L.done = !L.done;
+    if (L.done) {
+      const picked = $('#sessionDate').value;
+      L.date = isISO(picked) ? picked : (isISO(L.date) ? L.date : iso(today0()));
     }
-    html += `</tr>`;
-  }
-  html += `</tbody></table></div>
-    <p class="xs muted">Tap a session to open it in the log. Green = done · Outlined = today. Rest days: Tue/Thu/Sat/Sun (optional cardio day on Sat from Week 9).</p>`;
-  $('#tab-schedule').innerHTML = html;
-  $('#tab-schedule').querySelectorAll('[data-go]').forEach(b=> b.onclick=()=>{ current=Number(b.dataset.go); showTab('log'); });
+    save();
+    toast(L.done ? `Nice work! Saved for ${fmt(parseISO(L.date))}` : 'Marked as not done');
+    renderLog();
+  };
+  $('#tab-log').querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => {
+    const ex = exList.find(e => e.id === btn.dataset.copy);
+    if (!ex) return;
+    const nFilled = copyLastWeights(ex, current);
+    if (nFilled > 0) {
+      const arr = L.ex[ex.id] || [];
+      arr.forEach((v, k) => {
+        const inp = $('#tab-log').querySelector(`input[data-ex="${CSS.escape ? CSS.escape(ex.id) : ex.id}"][data-set="${k}"][data-f="w"]`);
+        if (inp) inp.value = v.w ?? '';
+      });
+      toast(`Copied ${nFilled} weight${nFilled===1?'':'s'} from last time`);
+    } else toast('All weights already filled');
+  });
+  $('#tab-log').querySelectorAll('input[data-setting]').forEach(inp => inp.oninput = e => {
+    const id = e.target.dataset.setting, val = e.target.value;
+    if (val) state.exSettings[id] = val; else delete state.exSettings[id];
+    save();
+  });
+  $('#tab-log').querySelectorAll('input[data-ex]').forEach(inp => {
+    inp.oninput = e => {
+      const t = e.target, arr = Array.isArray(L.ex[t.dataset.ex]) ? L.ex[t.dataset.ex] : (L.ex[t.dataset.ex] = []);
+      const k = Number(t.dataset.set); arr[k] = arr[k] || { w:'', r:'' }; arr[k][t.dataset.f] = t.value; save();
+    };
+    if (inp.dataset.f === 'r') {
+      inp.onchange = e => {
+        if (state.timerAuto && validPosNum(e.target.value)) startRest(state.timerSec || 90);
+      };
+    }
+  });
+  $('#tab-log').querySelectorAll('[data-misc]').forEach(inp => inp.oninput = e => { L[e.target.dataset.misc] = e.target.value; save(); });
 }
 
+function renderSwimLog(toggleHtml){
+  if (!swimDraft) swimDraft = defaultSwimDraft();
+  const d = swimDraft;
+  const presets = SWIM_PRESETS.map(m => `<button type="button" data-preset="${m}" class="btn-preset${Number(d.meters)===m?' active':''}">${m}m</button>`).join('');
+  const recent = [...(state.swims || [])].sort((a, b) => b.date.localeCompare(a.date));
+  const listHtml = recent.length ? recent.map(sw => {
+    const bits = [`${sw.meters || 0}m`];
+    if (sw.laps !== '' && sw.laps != null) bits.push(`${sw.laps} laps`);
+    if (sw.minutes !== '' && sw.minutes != null) bits.push(`${sw.minutes} min`);
+    return `<div class="swim-item">
+      <div class="row">
+        <div>
+          <span class="semibold">${esc(fmt(parseISO(sw.date)))}</span>
+          <span class="xs muted"> · ${esc(sw.location || 'LA Fitness')}</span>
+        </div>
+        <div class="hgroup">
+          <button type="button" class="btn btn-sm" data-swim-edit="${esc(sw.id)}">Edit</button>
+          <button type="button" class="btn btn-sm btn-danger" data-swim-del="${esc(sw.id)}">Delete</button>
+        </div>
+      </div>
+      <div class="sm bold">${esc(bits.join(' · '))}</div>
+      ${sw.notes ? `<div class="xs muted">${esc(sw.notes)}</div>` : ''}
+    </div>`;
+  }).join('') : `<p class="xs muted">No swims logged yet. Pick a distance preset above and save your first swim!</p>`;
+
+  $('#tab-log').innerHTML = `
+    ${toggleHtml}
+    <div class="card stack-sm">
+      <div class="row">
+        <h3>${editingSwimId ? 'Edit Swim Session' : 'Log Swim Session'}</h3>
+        <span class="xs muted">Weekly goal: ${weeklyStats(weekOfDate(d.date || iso(today0()))).swims.length}/${state.goals.swims}</span>
+      </div>
+      <div class="grid2 xs muted">
+        <label class="field">Date<input id="swimDate" type="date" class="date-input date-input-bg" value="${esc(d.date)}"></label>
+        <label class="field">Location<input id="swimLoc" type="text" class="input input-left" placeholder="LA Fitness" value="${esc(d.location)}"></label>
+      </div>
+      <div class="field xs muted">
+        <span>Quick distance</span>
+        <div class="row-tight">${presets}</div>
+      </div>
+      <div class="grid3 xs muted">
+        <label class="field">Meters<input id="swimMeters" type="number" inputmode="numeric" placeholder="600" class="input" value="${esc(d.meters)}"></label>
+        <label class="field">Laps (25m)<input id="swimLaps" type="number" inputmode="numeric" placeholder="auto" class="input" value="${esc(d.laps)}"></label>
+        <label class="field">Minutes<input id="swimMin" type="number" inputmode="numeric" placeholder="20" class="input" value="${esc(d.minutes)}"></label>
+      </div>
+      <textarea id="swimNotes" rows="2" placeholder="Notes (freestyle, drills, pace…)" class="notes">${esc(d.notes)}</textarea>
+      <div class="hgroup">
+        <button id="saveSwimBtn" type="button" class="btn-block btn-swim flex1">${editingSwimId ? 'Update Swim' : 'Save Swim'}</button>
+        ${editingSwimId ? `<button id="cancelSwimBtn" type="button" class="btn">Cancel</button>` : ''}
+      </div>
+    </div>
+    <div class="card stack-sm">
+      <h3>Recent Swims (${recent.length})</h3>
+      <div class="stack-xs">${listHtml}</div>
+    </div>`;
+
+  $('#swimDate').onchange = e => { if (isISO(e.target.value)) swimDraft.date = e.target.value; };
+  $('#swimLoc').oninput = e => { swimDraft.location = e.target.value; };
+  $('#swimMeters').oninput = e => {
+    swimDraft.meters = e.target.value;
+    if (swimLapsAuto) swimDraft.laps = validPosNum(e.target.value) ? String(Math.round(Number(e.target.value) / 25)) : '';
+    const lapsEl = $('#swimLaps'); if (swimLapsAuto && lapsEl) lapsEl.value = swimDraft.laps;
+  };
+  $('#swimLaps').oninput = e => { swimDraft.laps = e.target.value; swimLapsAuto = false; };
+  $('#swimMin').oninput = e => { swimDraft.minutes = e.target.value; };
+  $('#swimNotes').oninput = e => { swimDraft.notes = e.target.value; };
+  $('#tab-log').querySelectorAll('[data-preset]').forEach(btn => btn.onclick = () => {
+    const m = Number(btn.dataset.preset);
+    swimDraft.meters = String(m);
+    if (blank(swimDraft.laps) || swimLapsAuto) {
+      swimDraft.laps = String(Math.round(m / 25));
+      swimLapsAuto = true;
+    }
+    renderLog();
+  });
+  $('#saveSwimBtn').onclick = () => {
+    const m = Number(swimDraft.meters);
+    if (!Number.isFinite(m) || m <= 0) { toast('Enter swim meters (> 0)'); return; }
+    const entry = {
+      id: editingSwimId || uid('swim'),
+      date: isISO(swimDraft.date) ? swimDraft.date : iso(today0()),
+      location: (swimDraft.location || '').trim() || 'LA Fitness',
+      meters: m,
+      laps: blank(swimDraft.laps) ? '' : Math.max(0, Math.round(Number(swimDraft.laps) || 0)),
+      minutes: blank(swimDraft.minutes) ? '' : Math.max(0, Number(swimDraft.minutes) || 0),
+      notes: swimDraft.notes || '',
+    };
+    if (editingSwimId) {
+      const idx = state.swims.findIndex(x => x.id === editingSwimId);
+      if (idx >= 0) state.swims[idx] = entry; else state.swims.push(entry);
+      toast('Swim updated');
+    } else {
+      state.swims.push(entry);
+      toast(`Saved ${entry.meters}m swim!`);
+    }
+    save();
+    editingSwimId = null;
+    swimLapsAuto = false;
+    swimDraft = defaultSwimDraft();
+    renderLog();
+  };
+  if ($('#cancelSwimBtn')) $('#cancelSwimBtn').onclick = () => {
+    editingSwimId = null; swimLapsAuto = false; swimDraft = defaultSwimDraft(); renderLog();
+  };
+  $('#tab-log').querySelectorAll('[data-swim-edit]').forEach(b => b.onclick = () => {
+    const sw = state.swims.find(x => x.id === b.dataset.swimEdit);
+    if (!sw) return;
+    editingSwimId = sw.id;
+    swimLapsAuto = false;
+    swimDraft = { ...sw, meters: String(sw.meters ?? ''), laps: String(sw.laps ?? ''), minutes: String(sw.minutes ?? '') };
+    renderLog();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#tab-log').querySelectorAll('[data-swim-del]').forEach(b => b.onclick = () => {
+    if (!confirm('Delete this swim log?')) return;
+    state.swims = state.swims.filter(x => x.id !== b.dataset.swimDel);
+    if (editingSwimId === b.dataset.swimDel) { editingSwimId = null; swimDraft = defaultSwimDraft(); }
+    save(); toast('Swim deleted'); renderLog();
+  });
+}
+
+// ---------- Weekly Log & Overview tab ----------
+function renderSchedule(){
+  syncSessions();
+  const curW = weekOfDate(iso(today0()));
+  const latestSwimW = Math.max(0, ...(state.swims || []).filter(sw => isISO(sw.date)).map(sw => weekOfDate(sw.date)));
+  const latestLiftW = Math.max(0, ...Object.entries(state.logs).filter(([, L]) => L?.done).map(([k]) => {
+    const d = effectiveDate(Number(k)); return d ? weekOfDate(d) : 0;
+  }));
+  const maxW = Math.max(totalWeeks(), curW >= 1 ? curW : 1, latestSwimW, latestLiftW);
+  const gL = state.goals.lifts, gS = state.goals.swims;
+
+  let cards = '';
+  for (let w = 1; w <= maxW; w++) {
+    const st = weeklyStats(w);
+    const met = (gL > 0 || gS > 0) && meetsGoals(st);
+    const isCur = w === curW;
+    const liftPct = gL > 0 ? Math.min(100, st.lifts.length / gL * 100) : 100;
+    const swimPct = gS > 0 ? Math.min(100, st.swims.length / gS * 100) : 100;
+
+    const doneBadges = st.lifts.map(lf =>
+      `<button type="button" class="badge badge-lift" data-go-lift="${lf.i}">✓ ${lf.type} · ${esc(fmt(parseISO(lf.date)))}</button>`
+    ).join('');
+    const swimBadges = st.swims.map(sw =>
+      `<button type="button" class="badge badge-swim" data-go-swim="${esc(sw.id)}">🏊 ${sw.meters || 0}m · ${esc(fmt(parseISO(sw.date)))}</button>`
+    ).join('');
+    const openChips = [];
+    if (w <= totalWeeks()) {
+      for (let d = 0; d < 3; d++) {
+        const i = (w - 1) * 3 + d;
+        if (!state.logs[i]?.done) openChips.push(`<button type="button" class="badge badge-open" data-go-lift="${i}">Lift ${d+1} (${sessionType(i)})</button>`);
+      }
+    }
+    cards += `<div class="card stack-sm${isCur?' card-current':''}">
+      <div class="row">
+        <div>
+          <span class="semibold">Week ${w}</span>
+          <span class="xs muted"> · ${weekRange(w)} · ${phase(w)}</span>
+        </div>
+        <div class="hgroup">
+          ${isCur?`<span class="pill pill-primary">This week</span>`:''}
+          ${met?`<span class="pill pill-done">✓ Goal met</span>`:''}
+        </div>
+      </div>
+      <div class="stack-xs">
+        <div class="goal-line"><span class="lbl">${st.lifts.length}/${gL} lifts</span><div class="mini-track"><div class="mini-fill" style="width:${liftPct}%"></div></div></div>
+        <div class="goal-line"><span class="lbl">${st.swims.length}/${gS} swims</span><div class="mini-track"><div class="mini-fill mini-fill-swim" style="width:${swimPct}%"></div></div>${st.meters?`<span class="xs muted mono">${st.meters}m</span>`:''}</div>
+      </div>
+      <div class="week-badges">${doneBadges}${swimBadges}${openChips.join('')}</div>
+    </div>`;
+  }
+
+  $('#tab-schedule').innerHTML = `
+    <div class="card stack-sm">
+      <div class="row">
+        <h3>Weekly Goals (Mon–Sun)</h3>
+        <span class="xs muted">Streak: <strong>${weeklyStreak()} wk</strong> 🔥</span>
+      </div>
+      <div class="grid2 xs muted">
+        <label class="field">Lifts / week<input id="goalLifts" type="number" min="0" max="14" inputmode="numeric" class="input" value="${gL}"></label>
+        <label class="field">Swims / week<input id="goalSwims" type="number" min="0" max="14" inputmode="numeric" class="input" value="${gS}"></label>
+      </div>
+      <div class="grid2">
+        <button id="nextLiftBtn" type="button" class="btn btn-accent">Next Lift →</button>
+        <button id="quickSwimBtn" type="button" class="btn btn-swim">+ Log Swim</button>
+      </div>
+    </div>
+    <div class="stack-sm">${cards}</div>
+    <button id="addWeekSchedBtn" type="button" class="btn-block btn-outline">+ Add Week ${totalWeeks()+1}</button>`;
+
+  $('#goalLifts').onchange = e => { state.goals.lifts = Math.max(0, Math.round(Number(e.target.value) || 0)); save(); renderSchedule(); };
+  $('#goalSwims').onchange = e => { state.goals.swims = Math.max(0, Math.round(Number(e.target.value) || 0)); save(); renderSchedule(); };
+  $('#nextLiftBtn').onclick = () => {
+    const nxt = sessions.find(x => !state.logs[x.i]?.done);
+    current = nxt ? nxt.i : addWeek();
+    logMode = 'lift'; showTab('log');
+  };
+  $('#quickSwimBtn').onclick = () => {
+    editingSwimId = null; swimLapsAuto = false; swimDraft = defaultSwimDraft();
+    logMode = 'swim'; showTab('log');
+  };
+  $('#addWeekSchedBtn').onclick = () => { addWeek(); renderSchedule(); };
+  $('#tab-schedule').querySelectorAll('[data-go-lift]').forEach(b => b.onclick = () => {
+    current = Number(b.dataset.goLift); logMode = 'lift'; showTab('log');
+  });
+  $('#tab-schedule').querySelectorAll('[data-go-swim]').forEach(b => b.onclick = () => {
+    const sw = state.swims.find(x => x.id === b.dataset.goSwim);
+    if (sw) { editingSwimId = sw.id; swimLapsAuto = false; swimDraft = { ...sw, meters:String(sw.meters??''), laps:String(sw.laps??''), minutes:String(sw.minutes??'') }; }
+    logMode = 'swim'; showTab('log');
+  });
+}
+
+// ---------- Progress tab ----------
 let chartEx = 'legpress';
 function renderProgress(){
-  const done = sessions.filter(s=>state.logs[s.i]?.done);
-  const t = today0();
-  // streak: consecutive completed scheduled sessions going back from the latest due session
-  let streak=0;
-  const due = sessions.filter(s=>dateOf(s)<=t);
-  let k = due.length-1;
-  if(k>=0 && !state.logs[due[k].i]?.done && +dateOf(due[k])===+t) k--; // today's not done yet doesn't break streak
-  for(; k>=0; k--){ if(state.logs[due[k].i]?.done) streak++; else break; }
-  const sum = f => done.reduce((a,s)=>a+(Number(state.logs[s.i][f])||0),0);
-  const stat = (label,val)=>`<div class="card"><div class="num">${val}</div><div class="xs muted">${label}</div></div>`;
+  refreshAllEx();
+  const doneKeys = Object.entries(state.logs).filter(([, L]) => L?.done);
+  const doneCount = doneKeys.length;
+  const streak = weeklyStreak();
+  const curW = weekOfDate(iso(today0()));
+  const curMeters = curW >= 1 ? weeklyStats(curW).meters : 0;
+  const totalMeters = (state.swims || []).reduce((a, sw) => a + (Number(sw.meters) || 0), 0);
+  const sum = f => doneKeys.reduce((a, [, L]) => a + (Number(L[f]) || 0), 0);
+  const stat = (label, val, sub) => `<div class="card"><div class="num">${val}</div><div class="xs muted">${label}</div>${sub?`<div class="xs muted">${sub}</div>`:''}</div>`;
 
-  // chart data
-  if (!ALL_EX.some(e=>e.id===chartEx)) chartEx = 'legpress';
-  const ex = ALL_EX.find(e=>e.id===chartEx);
+  // Chart data
+  const isSwimChart = chartEx === '__swim__';
+  if (!isSwimChart && !ALL_EX.some(e => e.id === chartEx)) chartEx = 'legpress';
+  const ex = isSwimChart ? null : ALL_EX.find(e => e.id === chartEx);
   const pts = [];
-  sessions.forEach(s=>{ const sets=state.logs[s.i]?.ex?.[chartEx]; if(!Array.isArray(sets)) return;
-    const vals = sets.filter(hasReps).map(x=> ex.type==='w' ? Number(x.w)||0 : Number(x.r)||0);
-    if(vals.length) pts.push({i:s.i, label:`W${s.week} ${DAYS[s.day]}`, v:Math.max(...vals)}); });
+
+  if (isSwimChart) {
+    [...(state.swims || [])]
+      .filter(sw => isISO(sw.date) && validPosNum(sw.meters))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .forEach((sw, idx) => pts.push({ i: idx, label: fmt(parseISO(sw.date)), v: Number(sw.meters) }));
+  } else {
+    const entries = [];
+    Object.entries(state.logs).forEach(([k, L]) => {
+      const i = Number(k);
+      if (!Number.isInteger(i) || i < 0) return;
+      const sets = L?.ex?.[chartEx];
+      if (!Array.isArray(sets)) return;
+      const vals = ex.type === 'w'
+        ? sets.filter(x => hasReps(x) && validPosNum(x.w)).map(x => Number(x.w)) // never plot 0 lb
+        : sets.filter(hasReps).map(x => Number(x.r) || 0);
+      if (!vals.length) return;
+      const d = effectiveDate(i);
+      const label = d ? fmt(parseISO(d)) : `W${Math.floor(i/3)+1} L${(i%3)+1}`;
+      entries.push({ i, d, label, v: Math.max(...vals) });
+    });
+    entries.sort((a, b) => {
+      if (a.d && b.d && a.d !== b.d) return a.d.localeCompare(b.d);
+      return a.i - b.i;
+    });
+    entries.forEach(p => pts.push(p));
+  }
 
   let chart;
-  if(pts.length<1){ chart = `<p class="sm muted empty">No data yet. Log some sets for this exercise!</p>`; }
-  else {
-    const W=600,H=220,P={l:40,r:12,t:12,b:28};
+  if (pts.length < 1) {
+    chart = `<p class="sm muted empty">${isSwimChart ? 'No swims logged yet.' : 'No data yet. Log weight and reps to see your progress!'}</p>`;
+  } else {
+    const W=600, H=220, P={l:44,r:12,t:12,b:28};
     const vmin=Math.min(...pts.map(p=>p.v)), vmax=Math.max(...pts.map(p=>p.v));
-    const lo = Math.max(0, Math.floor((vmin - (vmax-vmin||10)*0.2))), hi = Math.ceil(vmax + (vmax-vmin||10)*0.2);
+    const lo = Math.max(0, Math.floor(vmin - (vmax - vmin || 10) * 0.2));
+    const hi = Math.ceil(vmax + (vmax - vmin || 10) * 0.2);
     const x = j => P.l + (pts.length===1 ? (W-P.l-P.r)/2 : j*(W-P.l-P.r)/(pts.length-1));
     const y = v => P.t + (H-P.t-P.b)*(1-(v-lo)/(hi-lo||1));
-    const ticks=[lo, Math.round((lo+hi)/2), hi];
+    const ticks = [lo, Math.round((lo+hi)/2), hi];
+    const stroke = isSwimChart ? 'var(--swim)' : 'var(--chart-1)';
     chart = `<svg viewBox="0 0 ${W} ${H}" class="chart">
       ${ticks.map(tk=>`<line x1="${P.l}" x2="${W-P.r}" y1="${y(tk)}" y2="${y(tk)}" stroke="var(--border)"/><text x="${P.l-6}" y="${y(tk)+4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${tk}</text>`).join('')}
-      <polyline fill="none" stroke="var(--chart-1)" stroke-width="2.5" points="${pts.map((p,j)=>`${x(j)},${y(p.v)}`).join(' ')}"/>
-      ${pts.map((p,j)=>`<circle cx="${x(j)}" cy="${y(p.v)}" r="4" fill="var(--chart-1)"><title>${p.label}: ${p.v}</title></circle>`).join('')}
-      ${pts.map((p,j)=> (pts.length<=8 || j%Math.ceil(pts.length/8)===0) ? `<text x="${x(j)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${p.label}</text>`:'').join('')}
+      <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${pts.map((p,j)=>`${x(j)},${y(p.v)}`).join(' ')}"/>
+      ${pts.map((p,j)=>`<circle cx="${x(j)}" cy="${y(p.v)}" r="4" fill="${stroke}"><title>${esc(p.label)}: ${p.v}</title></circle>`).join('')}
+      ${pts.map((p,j)=> (pts.length<=7 || j%Math.ceil(pts.length/7)===0) ? `<text x="${x(j)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${esc(p.label)}</text>`:'').join('')}
     </svg>`;
   }
-  const unit = ex.type==='w'?'Top weight (lb)':ex.type==='t'?'Longest hold (s)':'Best reps';
+
+  const optLabel = e => `${esc(e.name.replace(' (per side)',''))}${e.weeks ? ` · Wk ${e.weeks[0]}${e.weeks[1]==null?'+':'–'+e.weeks[1]}` : ''}`;
+  const abOpts = ALL_EX.filter(e => e.group === 'AB').map(e => `<option value="${esc(e.id)}" ${e.id===chartEx?'selected':''}>${optLabel(e)}</option>`).join('');
+  const eOpts = ALL_EX.filter(e => e.group === 'E').map(e => `<option value="${esc(e.id)}" ${e.id===chartEx?'selected':''}>${optLabel(e)}</option>`).join('');
+  const cOpts = ALL_EX.filter(e => e.group === 'custom').map(e => `<option value="${esc(e.id)}" ${e.id===chartEx?'selected':''}>${optLabel(e)}</option>`).join('');
+  const unit = isSwimChart ? 'Distance (m) per swim' : ex.type==='w' ? 'Top weight (lb) per session' : ex.type==='t' ? 'Longest hold (s) per session' : 'Best reps per session';
+  const pct12 = Math.min(100, Math.round(doneCount / 36 * 100));
+
   $('#tab-progress').innerHTML = `
     <div class="stats">
-      ${stat('Workouts done', `${done.length}<span class="sm muted">/36</span>`)}
-      ${stat('Current streak', `${streak} 🔥`)}
+      ${stat('Lifts done', doneCount)}
+      ${stat('Weekly streak', `${streak} wk 🔥`, `Goal: ${state.goals.lifts}L + ${state.goals.swims}S`)}
+      ${stat('Swim meters', `${totalMeters}m`, `This wk: ${curMeters}m`)}
+      ${stat('Swims logged', state.swims.length)}
       ${stat('Cardio minutes', sum('cardio'))}
       ${stat('Sauna minutes', sum('sauna'))}
     </div>
     <div class="card stack-sm">
-      <div class="track"><div class="fill" style="width:${done.length/36*100}%"></div></div>
-      <p class="xs muted">${Math.round(done.length/36*100)}% of the 12-week program complete</p>
+      <div class="track"><div class="fill" style="width:${pct12}%"></div></div>
+      <p class="xs muted">${doneCount >= 36 ? `12-week baseline complete! (${doneCount} total lifts logged — continuing into Week ${Math.max(13, totalWeeks())})` : `${pct12}% of the 12-week baseline (36 lifts)`}</p>
     </div>
     <div class="card stack-sm">
       <div class="row">
-        <h3>Exercise progress</h3>
-        <select id="chartSel" class="select-sm">
-          ${ALL_EX.map(e=>`<option value="${e.id}" ${e.id===chartEx?'selected':''}>${esc(e.name.replace(' (per side)',''))}${e.weeks?` · Wk ${e.weeks[0]}–${e.weeks[1]}`:''}</option>`).join('')}
+        <h3>Progress chart</h3>
+        <select id="chartSel" class="select-sm" aria-label="Chart metric">
+          <optgroup label="Swimming"><option value="__swim__" ${isSwimChart?'selected':''}>Swim Distance (m)</option></optgroup>
+          <optgroup label="Workout A &amp; B">${abOpts}</optgroup>
+          <optgroup label="E-Machine Circuit">${eOpts}</optgroup>
+          ${cOpts ? `<optgroup label="Custom / Past">${cOpts}</optgroup>` : ''}
         </select>
       </div>
-      <p class="xs muted">${unit} per session</p>
+      <p class="xs muted">${unit}</p>
       ${chart}
     </div>
-    <button id="resetBtn" class="link-danger">Reset all data</button>`;
-  $('#chartSel').onchange = e=>{ chartEx=e.target.value; renderProgress(); };
-  $('#resetBtn').onclick = ()=>{ if(confirm('Delete all logged workouts? Export first if you want a backup.')){ state={start:state.start, logs:{}}; save(); current=defaultSession(); renderProgress(); toast('Data reset'); } };
+    <button id="resetBtn" type="button" class="link-danger">Reset all data</button>`;
+
+  $('#chartSel').onchange = e => { chartEx = e.target.value; renderProgress(); };
+  $('#resetBtn').onclick = () => {
+    if (confirm('Delete all logged lifts, swims, custom exercises, and settings? Export a backup first!')) {
+      state = freshState(state.start);
+      save(); refreshAllEx(); syncSessions(); resetRest();
+      current = defaultSession(); editingSwimId = null; swimDraft = null;
+      renderProgress(); toast('Data reset');
+    }
+  };
 }
 
+// ---------- In-App Exercise Editor Modal ----------
+let editorType = 'A';
+function ensureCustomSlots(type){
+  if (!state.customEx[type]) state.customEx[type] = clone(DEFAULT_EX[type]);
+  return state.customEx[type];
+}
+function activeVariantIndex(slot, week){
+  const idx = slot.findIndex(e => variantActiveInWeek(e, week));
+  return idx >= 0 ? idx : slot.length - 1;
+}
+function openEditor(type){
+  editorType = TEMPLATE_ORDER.includes(type) ? type : 'A';
+  renderEditor();
+  $('#editorModal').classList.remove('hidden');
+}
+function closeEditor(){
+  $('#editorModal').classList.add('hidden');
+  refreshAllEx();
+  if (activeTab() === 'log') renderLog();
+  else if (activeTab() === 'progress') renderProgress();
+}
+function renderEditor(){
+  const w = sessionMeta(current).week;
+  const slots = getTemplate(editorType);
+  const splitNote = (editorType === 'A' || editorType === 'B')
+    ? `<p class="xs muted">Editing Week ${w < SWITCH_WEEK ? `1–${SWITCH_WEEK-1} (machine variants)` : `${SWITCH_WEEK}+ (dumbbell variants)`}. Split variants keep separate histories.</p>`
+    : `<p class="xs muted">E-Machine Circuit uses separate <code>em_*</code> IDs so history stays distinct from Workout A/B.</p>`;
+
+  const rowsHtml = slots.map((slot, sIdx) => {
+    const vIdx = activeVariantIndex(slot, w);
+    const ex = slot[vIdx];
+    const setsVal = ex.sets ?? ex.defaultSets ?? '';
+    return `<div class="ed-row" data-slot="${sIdx}" data-var="${vIdx}">
+      <div class="row-tight">
+        <span class="xs muted bold">${sIdx+1}.</span>
+        <input type="text" class="input input-left flex1" data-ef="name" placeholder="Exercise name…" value="${esc(ex.name)}">
+        <button type="button" class="btn btn-sm" data-ed-swap="${sIdx}" title="Replace with a fresh ID so history starts clean">Swap</button>
+        <button type="button" class="btn btn-sm btn-danger" data-ed-del="${sIdx}" aria-label="Remove exercise">✕</button>
+      </div>
+      <div class="row-tight">
+        <select class="select-sm" data-ef="type" aria-label="Exercise type">
+          <option value="w" ${ex.type==='w'?'selected':''}>Weight (lb)</option>
+          <option value="t" ${ex.type==='t'?'selected':''}>Timed (s)</option>
+          <option value="bw" ${ex.type==='bw'?'selected':''}>Bodyweight</option>
+        </select>
+        <span class="xs muted">ID: ${esc(ex.id)}</span>
+      </div>
+      <div class="ed-nums xs muted">
+        <label class="field">Min<input type="number" inputmode="numeric" class="input" data-ef="lo" value="${ex.lo}"></label>
+        <label class="field">Max<input type="number" inputmode="numeric" class="input" data-ef="hi" value="${ex.hi}"></label>
+        <label class="field">Inc<input type="number" inputmode="decimal" class="input" data-ef="inc" value="${ex.inc}"></label>
+        <label class="field">Sets<input type="number" inputmode="numeric" class="input" data-ef="sets" placeholder="auto" value="${esc(setsVal)}"></label>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#editorPanel').innerHTML = `
+    <div class="row">
+      <h2 id="editorTitle">Edit Exercises</h2>
+      <button type="button" class="btn btn-sm" id="edClose">✕ Close</button>
+    </div>
+    <div class="seg">
+      ${TEMPLATE_ORDER.map(t => `<button type="button" class="seg-btn${t===editorType?' seg-active':''}" data-ed-tpl="${t}">${t==='E'?'E-Machine':TEMPLATE_LABELS[t]}</button>`).join('')}
+    </div>
+    ${splitNote}
+    <div class="stack-xs">${rowsHtml}</div>
+    <div class="row">
+      <button type="button" class="btn btn-accent" id="edAdd">+ Add Exercise</button>
+      <button type="button" class="btn btn-danger" id="edReset">Reset template to defaults</button>
+    </div>
+    <button type="button" class="btn-block btn-primary" id="edDone">Done</button>`;
+
+  $('#edClose').onclick = closeEditor;
+  $('#edDone').onclick = closeEditor;
+  $('#editorPanel').querySelectorAll('[data-ed-tpl]').forEach(b => b.onclick = () => {
+    editorType = b.dataset.edTpl; renderEditor();
+  });
+  $('#editorPanel').querySelectorAll('.ed-row').forEach(row => {
+    const sIdx = Number(row.dataset.slot), vIdx = Number(row.dataset.var);
+    row.querySelectorAll('[data-ef]').forEach(inp => {
+      const f = inp.dataset.ef;
+      const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, e => {
+        const list = ensureCustomSlots(editorType);
+        const target = list[sIdx]?.[vIdx];
+        if (!target) return;
+        const val = e.target.value;
+        if (f === 'name') target.name = val;
+        else if (f === 'type') target.type = val;
+        else if (f === 'lo') { target.lo = Math.max(1, Math.round(Number(val) || 1)); if (target.hi < target.lo) target.hi = target.lo; }
+        else if (f === 'hi') target.hi = Math.max(target.lo, Math.round(Number(val) || target.lo));
+        else if (f === 'inc') target.inc = Math.max(0, Number.isFinite(Number(val)) ? Number(val) : 0);
+        else if (f === 'sets') {
+          if (blank(val)) { delete target.sets; delete target.defaultSets; }
+          else target.sets = Math.max(1, Math.round(Number(val) || 1));
+        }
+        save(); refreshAllEx();
+      });
+    });
+  });
+  $('#editorPanel').querySelectorAll('[data-ed-swap]').forEach(b => b.onclick = () => {
+    const sIdx = Number(b.dataset.edSwap);
+    const list = ensureCustomSlots(editorType);
+    const vIdx = activeVariantIndex(list[sIdx], w);
+    const old = list[sIdx][vIdx];
+    const newId = uid('cx_' + slug(old.name));
+    list[sIdx][vIdx] = {
+      ...old,
+      id: newId,
+      name: '',
+    };
+    save(); refreshAllEx(); renderEditor();
+    toast('Swapped — new exercise starts fresh history');
+    const nameInput = $('#editorPanel').querySelector(`.ed-row[data-slot="${sIdx}"] [data-ef="name"]`);
+    if (nameInput) nameInput.focus();
+  });
+  $('#editorPanel').querySelectorAll('[data-ed-del]').forEach(b => b.onclick = () => {
+    const sIdx = Number(b.dataset.edDel);
+    const list = ensureCustomSlots(editorType);
+    if (list.length <= 1) { toast('Keep at least 1 exercise'); return; }
+    list.splice(sIdx, 1);
+    list.forEach((slot, idx) => slot.forEach(e => { e.slot = idx; }));
+    save(); refreshAllEx(); renderEditor();
+  });
+  $('#edAdd').onclick = () => {
+    const list = ensureCustomSlots(editorType);
+    list.push([{
+      id: uid('cx_new'),
+      name: 'New Exercise',
+      lo: 10, hi: 12, inc: 5, type: 'w',
+      ...(editorType === 'E' ? { defaultSets: 3 } : {}),
+      slot: list.length,
+    }]);
+    save(); refreshAllEx(); renderEditor();
+    const last = $('#editorPanel').querySelector(`.ed-row[data-slot="${list.length-1}"] [data-ef="name"]`);
+    if (last) { last.focus(); last.select(); }
+  };
+  $('#edReset').onclick = () => {
+    if (!confirm(`Reset ${TEMPLATE_LABELS[editorType]} back to default exercises? Your past logged workouts will be kept.`)) return;
+    delete state.customEx[editorType];
+    save(); refreshAllEx(); renderEditor();
+    toast(`${TEMPLATE_LABELS[editorType]} reset to defaults`);
+  };
+}
+$('#editorModal').onclick = e => { if (e.target === $('#editorModal')) closeEditor(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#editorModal').classList.contains('hidden')) closeEditor(); });
+
+// ---------- Navigation & IO ----------
 function showTab(name){
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('tab-active', b.dataset.tab===name));
-  ['log','schedule','progress'].forEach(n=> $('#tab-'+n).classList.toggle('hidden', n!==name));
-  ({log:renderLog, schedule:renderSchedule, progress:renderProgress})[name]();
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === name));
+  ['log','schedule','progress'].forEach(n => $('#tab-'+n).classList.toggle('hidden', n !== name));
+  ({ log: renderLog, schedule: renderSchedule, progress: renderProgress })[name]();
+  syncRestBarVisibility();
 }
-document.querySelectorAll('.tab').forEach(b=> b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-// start date
 $('#startDate').value = state.start;
-$('#startDate').onchange = e=>{ if(!e.target.value) return; state.start = iso(mondayOf(parseISO(e.target.value))); e.target.value=state.start; save(); toast('Start date set to Monday '+fmt(parseISO(state.start))); showTab(document.querySelector('.tab-active').dataset.tab); };
+$('#startDate').onchange = e => {
+  if (!e.target.value) return;
+  state.start = iso(mondayOf(parseISO(e.target.value)));
+  e.target.value = state.start;
+  save();
+  toast('Week 1 Monday set to ' + fmt(parseISO(state.start)));
+  showTab(activeTab());
+};
 
-// export / import (format unchanged: {start, logs}; legacy files are migrated on import)
-$('#exportBtn').onclick = ()=>{
-  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `eos-tracker-${iso(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove();
+// Export / Import (localStorage key eos-tracker-v1; backward compatible with {start, logs} backups)
+$('#exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `eos-tracker-${iso(new Date())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
   toast('Exported backup');
 };
-$('#importFile').onchange = e=>{
-  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
-  rd.onload = ()=>{ try{ state = importState(rd.result); save(); $('#startDate').value=state.start; current=defaultSession(); showTab('log'); toast('Backup imported'); }catch(err){ toast('Invalid backup file'); } };
-  rd.readAsText(f); e.target.value='';
+$('#importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      state = importState(rd.result);
+      save(); refreshAllEx(); syncSessions();
+      $('#startDate').value = state.start;
+      $('#restAuto').checked = !!state.timerAuto;
+      updateRestActiveBtn();
+      current = defaultSession(); editingSwimId = null; swimDraft = null;
+      showTab('log');
+      toast('Backup imported');
+    } catch (err) { toast('Invalid backup file'); }
+  };
+  rd.readAsText(f); e.target.value = '';
 };
 
 // ---------- PWA: offline indicator, install prompt, service worker ----------
@@ -488,7 +1426,6 @@ updateOnlineStatus();
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-// Android / Chromium install prompt
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -509,7 +1446,6 @@ window.addEventListener('appinstalled', () => {
   toast('App installed!');
 });
 
-// iOS Safari Add-to-Home-Screen hint (only when not installed and not dismissed)
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isSafari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
@@ -523,7 +1459,6 @@ $('#dismissIosHint').onclick = () => {
   try { localStorage.setItem(IOS_HINT_KEY, '1'); } catch (e) {}
 };
 
-// Service worker (only on HTTPS or localhost; skips safely under file://)
 const swAllowed = 'serviceWorker' in navigator
   && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
 if (swAllowed) {
@@ -544,6 +1479,7 @@ if (swAllowed) {
   });
 }
 
+tickRestTimer();
 showTab('log');
 </script>
 </body>
