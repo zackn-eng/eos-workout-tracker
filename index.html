@@ -96,7 +96,6 @@
   .select-sm{padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:13px;max-width:100%}
   .input{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);text-align:center;font-variant-numeric:tabular-nums}
   .input-left{text-align:left;font-size:13px;padding:5px 8px}
-  .input-setting{width:100%;min-width:0;padding:5px 8px;border:1px dashed var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:12px}
   .notes{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:14px;resize:vertical}
   .field{display:flex;flex-direction:column;gap:4px}
   .pill{font-size:12px;line-height:16px;padding:3px 8px;border-radius:9999px;border:1px solid var(--border);color:var(--muted-foreground);white-space:nowrap}
@@ -784,7 +783,6 @@ function renderLiftLog(toggleHtml){
     const range = ex.lo===ex.hi ? ex.lo : `${ex.lo}–${ex.hi}`;
     const prev = ex.type === 'w' ? lastPerf(ex.id, current) : null;
     const canCopy = !!(prev && prev.sets.some(x => validPosNum(x?.w)));
-    const setting = state.exSettings[ex.id] || '';
     let rows = '';
     for (let k = 0; k < n; k++) {
       const v = sets[k] || { w:'', r:'' };
@@ -803,7 +801,6 @@ function renderLiftLog(toggleHtml){
         </div>
       </div>
       <p class="xs muted">${esc(suggestion(ex, current))}</p>
-      <input type="text" class="input-setting" data-setting="${esc(ex.id)}" placeholder="Seat / pin setting…" value="${esc(setting)}" aria-label="${esc(ex.name)} setting">
       ${ex.type==='w'?`<div class="set-row xs muted set-head"><span></span><span>Weight (lb)</span><span>Reps</span></div>`:''}
       <div class="stack-xs">${rows}</div>
     </div>`;
@@ -880,11 +877,6 @@ function renderLiftLog(toggleHtml){
       });
       toast(`Copied ${nFilled} weight${nFilled===1?'':'s'} from last time`);
     } else toast('All weights already filled');
-  });
-  $('#tab-log').querySelectorAll('input[data-setting]').forEach(inp => inp.oninput = e => {
-    const id = e.target.dataset.setting, val = e.target.value;
-    if (val) state.exSettings[id] = val; else delete state.exSettings[id];
-    save();
   });
   $('#tab-log').querySelectorAll('input[data-ex]').forEach(inp => {
     inp.oninput = e => {
