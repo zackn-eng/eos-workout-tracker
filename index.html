@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EOS Workout Tracker</title>
-<meta name="description" content="Offline workout tracker for EOS lifting, E-Machines, and LA Fitness swims.">
+<meta name="description" content="Offline workout tracker for EōS Fitness Warm-up, EGYM Circuit, Lifts, Human Touch Recovery, and LA Fitness Swims.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f17">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,14 +22,14 @@
     --background:#ffffff; --foreground:#111827; --card:#f8fafc; --border:#d4d4d8;
     --muted-foreground:#6b7280; --primary:#2563eb; --primary-foreground:#ffffff;
     --success:#16a34a; --error:#dc2626; --chart-1:#2563eb;
-    --swim:#0284c7; --warning:#d97706;
+    --swim:#0284c7; --warning:#d97706; --egym:#7c3aed;
   }
   @media (prefers-color-scheme: dark){
     :where(:root){
       --background:#0b0f17; --foreground:#e5e7eb; --card:#151b26; --border:#2a3342;
       --muted-foreground:#9ca3af; --primary:#3b82f6; --primary-foreground:#ffffff;
       --success:#22c55e; --error:#f87171; --chart-1:#60a5fa;
-      --swim:#38bdf8; --warning:#fbbf24;
+      --swim:#38bdf8; --warning:#fbbf24; --egym:#a78bfa;
     }
   }
 
@@ -76,6 +76,7 @@
   /* Surfaces & controls */
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
   .card-current{border:2px solid var(--primary)}
+  .card-egym{border-color:var(--egym)}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);font-size:12px;line-height:16px;cursor:pointer;white-space:nowrap}
   .btn-sm{padding:4px 8px;font-size:12px;line-height:16px;border-radius:6px}
   .btn-accent{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
@@ -84,8 +85,12 @@
   .btn-block{display:block;width:100%;padding:12px;border-radius:12px;font-weight:600;border:1px solid transparent;cursor:pointer}
   .btn-primary{background:var(--primary);color:var(--primary-foreground)}
   .btn-outline{background:var(--card);border-color:var(--border)}
-  .btn-preset{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--background);font-size:13px;font-weight:600;cursor:pointer;flex:1;min-width:60px}
+  .btn-preset{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--background);font-size:13px;font-weight:600;cursor:pointer;flex:1;min-width:54px}
   .btn-preset.active{background:var(--swim);border-color:transparent;color:#fff}
+  .btn-preset.active-primary{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+  .chip{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border:1px solid var(--border);border-radius:9999px;background:var(--background);font-size:12px;line-height:16px;font-weight:600;cursor:pointer;color:var(--foreground)}
+  .chip.active{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+  .chip-sm{padding:4px 9px}
   .link-danger{align-self:flex-start;padding:0;border:0;background:none;color:var(--error);text-decoration:underline;font-size:12px;line-height:16px}
   .link-muted{padding:0;border:0;background:none;color:var(--muted-foreground);text-decoration:underline;font-size:12px;line-height:16px;white-space:nowrap}
   .install-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:12px;line-height:16px;color:var(--muted-foreground)}
@@ -101,26 +106,41 @@
   .pill{font-size:12px;line-height:16px;padding:3px 8px;border-radius:9999px;border:1px solid var(--border);color:var(--muted-foreground);white-space:nowrap}
   .pill-done{background:var(--success);border-color:transparent;color:#fff}
   .pill-primary{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+  .pill-egym{background:var(--egym);border-color:transparent;color:#fff}
+  .divider{border:0;border-top:1px solid var(--border);margin:2px 0}
 
   /* Tabs & Segmented toggles */
   .tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow-x:auto;white-space:nowrap;font-size:14px}
   .tab{flex:1;padding:6px 12px;border:0;border-radius:6px;background:transparent}
   .tab-active{background:var(--primary);color:var(--primary-foreground)}
   .seg{display:flex;gap:4px;padding:3px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600}
+  .seg-bg{background:var(--background)}
   .seg-btn{flex:1;padding:6px 10px;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground)}
   .seg-active{background:var(--primary);color:var(--primary-foreground)}
   .seg-active-swim{background:var(--swim);color:#fff}
+  .seg-active-egym{background:var(--egym);color:#fff}
 
-  /* Set logger */
+  /* Set logger & EGYM rounds */
   .set-row{display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
   .set-row.single{grid-template-columns:2rem minmax(0,1fr)}
   .set-head{text-align:center}
+  .egym-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  .egym-step{height:6px;border-radius:9999px;background:var(--border)}
+  .egym-step.filled{background:var(--egym)}
+  .egym-round{padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--background);display:flex;flex-direction:column;gap:6px}
+  .egym-sum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+  .egym-sum-cell{padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:var(--background)}
+
+  /* Warm-up & Recovery compact input row */
+  .chip-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .min-box{width:72px;flex-shrink:0}
 
   /* Weekly overview */
   .week-badges{display:flex;flex-wrap:wrap;gap:6px}
   .badge{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:var(--background);font-size:12px;line-height:16px;font-weight:600;cursor:pointer}
   .badge-lift{background:var(--success);border-color:transparent;color:#fff}
   .badge-swim{background:var(--swim);border-color:transparent;color:#fff}
+  .badge-meta{background:var(--background);border-color:var(--border);color:var(--muted-foreground);font-weight:500}
   .badge-open{color:var(--muted-foreground);border-style:dashed;font-weight:500}
   .mini-track{flex:1;height:6px;border-radius:9999px;background:var(--border);overflow:hidden;min-width:64px}
   .mini-fill{height:100%;background:var(--success)}
@@ -162,7 +182,7 @@
 
   @media (min-width:640px){
     .app{padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(140px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-    .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
     .modal-backdrop{align-items:center}
   }
 </style>
@@ -175,7 +195,7 @@
     <div class="row">
       <div>
         <h1>🏋️ EOS Workout Tracker</h1>
-        <p class="xs muted">Flexible weekly training · Lifts + Swims · lb<span id="offlineTag" class="hidden"> · Offline</span></p>
+        <p class="xs muted">Warm-Up → EGYM / Lift → Recovery · Swims · lb<span id="offlineTag" class="hidden"> · Offline</span></p>
       </div>
       <div class="hgroup">
         <button id="installBtn" class="btn btn-accent hidden" type="button">Install</button>
@@ -238,11 +258,21 @@ const TIMER_KEY = 'eos-tracker-timer';
 const IOS_HINT_KEY = 'eos-tracker-ios-hint-dismissed';
 const BASE_WEEKS = 12;
 const SWITCH_WEEK = 5; // machine -> dumbbell switch for Workout A/B chest & shoulder press
-const DAY_OFF = [0, 2, 4]; // only used as fallback for legacy completed logs lacking L.date
+const DAY_OFF = [0, 2, 4]; // fallback for legacy completed logs lacking L.date
 const SWIM_PRESETS = [400, 600, 800, 1000];
+const WARMUP_PRESETS = [10, 12, 15];
+const MASSAGE_PRESETS = [10, 15, 20];
+const MASSAGE_FLAGS = [
+  ['heat', 'Heat'],
+  ['cloud', 'Cloud'],
+  ['zeroG', 'Zero G'],
+  ['extension', 'Extension'],
+];
+const EGYM_METHODS = ['Eccentric', 'Classic'];
 const TEMPLATE_ORDER = ['A', 'B', 'E'];
 const TEMPLATE_LABELS = { A:'Workout A', B:'Workout B', E:'E-Machine Circuit' };
 const DEFAULT_GOALS = { lifts:3, swims:2 };
+const LEGACY_EM_NAMES = { em_row:'E-Seated Row (Legacy)', em_pulldown:'E-Lat Pulldown (Legacy)' };
 
 // Default workout templates: each is a list of slots holding week-bounded variants.
 // Keep A & B IDs unchanged for backward compatibility with eos-tracker-v1.
@@ -265,12 +295,13 @@ const DEFAULT_EX = {
     [{id:'deadbug', name:'Dead Bug (per side)', lo:10, hi:10, inc:0, type:'bw'}],
   ],
   E: [
-    [{id:'em_chest', name:'E-Chest Press', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
-    [{id:'em_row', name:'E-Seated Row', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
-    [{id:'em_legpress', name:'E-Leg Press', lo:10, hi:12, inc:10, type:'w', defaultSets:3}],
-    [{id:'em_shoulder', name:'E-Shoulder Press', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
-    [{id:'em_pulldown', name:'E-Lat Pulldown', lo:10, hi:12, inc:5, type:'w', defaultSets:3}],
-    [{id:'em_legcurl', name:'E-Leg Curl', lo:12, hi:12, inc:10, type:'w', defaultSets:3}],
+    [{id:'em_chest',    name:'EGYM Chest Press',    lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
+    [{id:'em_shoulder', name:'EGYM Shoulder Press', lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
+    [{id:'em_biceps',   name:'EGYM Biceps Curl',    lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
+    [{id:'em_triceps',  name:'EGYM Triceps',        lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
+    [{id:'em_legext',   name:'EGYM Leg Extension',  lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
+    [{id:'em_legcurl',  name:'EGYM Leg Curl',       lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
+    [{id:'em_legpress', name:'EGYM Leg Press',      lo:15, hi:15, inc:0, type:'egym', defaultSets:1}],
   ]
 };
 const EX = DEFAULT_EX; // alias for compatibility
@@ -281,8 +312,10 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const blank = v => v === '' || v == null;
 const isISO = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const hasReps = x => !!x && !blank(x.r);
-const isEmptySet = x => !x || (blank(x.w) && blank(x.r));
+const hasAnyEgym = x => !!x && (!blank(x.w) || !blank(x.r) || !blank(x.vol) || !blank(x.q) || !blank(x.pts));
+const isEmptySet = x => !x || (blank(x.w) && blank(x.r) && blank(x.vol) && blank(x.q) && blank(x.pts));
 const validPosNum = v => { if (blank(v)) return false; const n = Number(v); return Number.isFinite(n) && n > 0; };
+const validNonNegNum = v => { if (blank(v)) return false; const n = Number(v); return Number.isFinite(n) && n >= 0; };
 const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
 const slug = s => String(s || 'ex').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,18) || 'ex';
 
@@ -312,10 +345,10 @@ function normalizeSlots(raw){
     return arr.filter(e => e && typeof e === 'object' && typeof e.id === 'string' && e.id).map(e => ({
       id: e.id,
       name: typeof e.name === 'string' ? e.name : e.id,
-      lo: Math.max(1, Math.round(Number(e.lo) || 10)),
-      hi: Math.max(Math.max(1, Math.round(Number(e.lo) || 10)), Math.round(Number(e.hi) || Number(e.lo) || 10)),
-      inc: Math.max(0, Number.isFinite(Number(e.inc)) ? Number(e.inc) : 5),
-      type: (e.type === 't' || e.type === 'bw') ? e.type : 'w',
+      lo: Math.max(1, Math.round(Number(e.lo) || (e.type === 'egym' ? 15 : 10))),
+      hi: Math.max(Math.max(1, Math.round(Number(e.lo) || (e.type === 'egym' ? 15 : 10))), Math.round(Number(e.hi) || Number(e.lo) || (e.type === 'egym' ? 15 : 10))),
+      inc: Math.max(0, Number.isFinite(Number(e.inc)) ? Number(e.inc) : (e.type === 'egym' ? 0 : 5)),
+      type: (e.type === 't' || e.type === 'bw' || e.type === 'egym') ? e.type : 'w',
       ...(Array.isArray(e.weeks) ? { weeks: [Number(e.weeks[0]) || 1, e.weeks[1] == null ? null : Number(e.weeks[1])] } : {}),
       ...(Number.isInteger(e.defaultSets) && e.defaultSets > 0 ? { defaultSets: e.defaultSets } : {}),
       ...(Number.isInteger(e.sets) && e.sets > 0 ? { sets: e.sets } : {}),
@@ -361,7 +394,16 @@ function allExercises(){
       if (!L || !L.ex || typeof L.ex !== 'object') return;
       Object.entries(L.ex).forEach(([id, sets]) => {
         if (!map.has(id) && Array.isArray(sets) && sets.some(x => !isEmptySet(x))) {
-          add({ id, name: id.replace(/_/g, ' '), lo: 10, hi: 12, inc: 5, type: 'w', slot: 0 }, 'custom');
+          const hasVol = sets.some(x => validPosNum(x?.vol) || validPosNum(x?.pts));
+          add({
+            id,
+            name: LEGACY_EM_NAMES[id] || id.replace(/_/g, ' '),
+            lo: hasVol ? 15 : 10,
+            hi: hasVol ? 15 : 12,
+            inc: hasVol ? 0 : 5,
+            type: hasVol ? 'egym' : 'w',
+            slot: 0,
+          }, 'custom');
         }
       });
     });
@@ -371,7 +413,7 @@ function allExercises(){
 let ALL_EX = [];
 function refreshAllEx(){ ALL_EX = allExercises(); }
 
-// ---------- legacy migration (eos-tracker-v1 -> v2 compatible fields) ----------
+// ---------- legacy migration (eos-tracker-v1 -> v2/v3 compatible fields) ----------
 const LEGACY_IDS = { chest:['chest_machine','chest_db'], shoulder:['shoulder_machine','shoulder_db'] };
 function mergeSets(cur, legacy){ // never discards logged data
   if (!Array.isArray(legacy)) return cur !== undefined ? cur : legacy;
@@ -401,21 +443,57 @@ function sanitizeSwim(sw){
     notes: typeof sw.notes === 'string' ? sw.notes : '',
   };
 }
+function sanitizeWarmup(wu){
+  if (!wu || typeof wu !== 'object' || Array.isArray(wu)) return undefined;
+  return {
+    type: wu.type === 'treadmill' ? 'treadmill' : 'climbmill',
+    min: blank(wu.min) ? '' : String(wu.min),
+    level: blank(wu.level) ? '' : String(wu.level),
+    pace: blank(wu.pace) ? '' : String(wu.pace),
+    incline: blank(wu.incline) ? '' : String(wu.incline),
+  };
+}
+function sanitizeMassage(ms){
+  if (!ms || typeof ms !== 'object' || Array.isArray(ms)) return undefined;
+  return {
+    min: blank(ms.min) ? '' : String(ms.min),
+    heat: ms.heat === true,
+    cloud: ms.cloud === true,
+    zeroG: ms.zeroG === true,
+    extension: ms.extension === true,
+  };
+}
 function migrateState(s){ // idempotent; returns null for an invalid shape
   if (!s || typeof s !== 'object' || !isISO(s.start)) return null;
   if (!s.logs || typeof s.logs !== 'object' || Array.isArray(s.logs)) return null;
   for (const [key, L] of Object.entries(s.logs)) {
     const i = Number(key);
-    if (!Number.isInteger(i) || i < 0 || !L || typeof L !== 'object' || !L.ex || typeof L.ex !== 'object') continue;
-    const week = Math.floor(i / 3) + 1;
-    for (const [old, [machine, db]] of Object.entries(LEGACY_IDS)) {
-      if (!(old in L.ex)) continue;
-      const target = week < SWITCH_WEEK ? machine : db;
-      L.ex[target] = mergeSets(L.ex[target], L.ex[old]);
-      delete L.ex[old];
+    if (!Number.isInteger(i) || i < 0 || !L || typeof L !== 'object') continue;
+    if (L.ex && typeof L.ex === 'object') {
+      const week = Math.floor(i / 3) + 1;
+      for (const [old, [machine, db]] of Object.entries(LEGACY_IDS)) {
+        if (!(old in L.ex)) continue;
+        const target = week < SWITCH_WEEK ? machine : db;
+        L.ex[target] = mergeSets(L.ex[target], L.ex[old]);
+        delete L.ex[old];
+      }
     }
     if (L.type && !TEMPLATE_ORDER.includes(L.type)) delete L.type;
     if (L.date && !isISO(L.date)) delete L.date;
+    if ('warmup' in L) {
+      const cleanWu = sanitizeWarmup(L.warmup);
+      if (cleanWu) L.warmup = cleanWu; else delete L.warmup;
+    }
+    if ('massage' in L) {
+      const cleanMs = sanitizeMassage(L.massage);
+      if (cleanMs) L.massage = cleanMs; else delete L.massage;
+    }
+    if ('egymMethod' in L && !EGYM_METHODS.includes(L.egymMethod)) delete L.egymMethod;
+    if ('egymBlockPos' in L) {
+      const bp = Math.round(Number(L.egymBlockPos));
+      if (Number.isInteger(bp) && bp >= 1 && bp <= 6) L.egymBlockPos = bp;
+      else delete L.egymBlockPos;
+    }
   }
   const g = s.goals && typeof s.goals === 'object' ? s.goals : {};
   s.goals = {
@@ -431,6 +509,7 @@ function migrateState(s){ // idempotent; returns null for an invalid shape
     });
   }
   s.customEx = cleanCustom;
+  // Keep exSettings tolerated for backward compatibility with v2 backups (UI removed)
   const cleanSettings = {};
   if (s.exSettings && typeof s.exSettings === 'object' && !Array.isArray(s.exSettings)) {
     Object.entries(s.exSettings).forEach(([k, v]) => { if (typeof v === 'string' && v !== '') cleanSettings[k] = v; });
@@ -485,6 +564,7 @@ function phase(w){ return w<=4?'Learn':w<=8?'Build':w<=12?'Progress':'Continue';
 function setsFor(w, idx, ex){
   if (ex && Number.isInteger(ex.sets) && ex.sets > 0) return ex.sets;
   if (ex && Number.isInteger(ex.defaultSets) && ex.defaultSets > 0) return ex.defaultSets;
+  if (ex && ex.type === 'egym') return 1;
   if (w <= 2) return 2;
   if (w <= 8) return 3;
   return idx < 2 ? 4 : 3;
@@ -494,6 +574,44 @@ function log(i){
   const L = state.logs[i] || (state.logs[i] = { done:false, ex:{}, cardio:'', sauna:'', notes:'' });
   if (!L.ex || typeof L.ex !== 'object') L.ex = {};
   return L;
+}
+function warmupOf(L){
+  const wu = L && L.warmup;
+  return wu && typeof wu === 'object'
+    ? { type: wu.type === 'treadmill' ? 'treadmill' : 'climbmill', min: wu.min ?? '', level: wu.level ?? '', pace: wu.pace ?? '', incline: wu.incline ?? '' }
+    : { type: 'climbmill', min: '', level: '', pace: '', incline: '' };
+}
+function ensureWarmup(L){
+  if (!L.warmup || typeof L.warmup !== 'object') L.warmup = warmupOf(L);
+  return L.warmup;
+}
+function massageOf(L){
+  const ms = L && L.massage;
+  return ms && typeof ms === 'object'
+    ? { min: ms.min ?? '', heat: !!ms.heat, cloud: !!ms.cloud, zeroG: !!ms.zeroG, extension: !!ms.extension }
+    : { min: '', heat: false, cloud: false, zeroG: false, extension: false };
+}
+function ensureMassage(L){
+  if (!L.massage || typeof L.massage !== 'object') L.massage = massageOf(L);
+  return L.massage;
+}
+function egymMethodOf(L){
+  return L && EGYM_METHODS.includes(L.egymMethod) ? L.egymMethod : 'Eccentric';
+}
+function egymBlockPosOf(idx, method){
+  const L = state.logs[idx];
+  if (L && Number.isInteger(L.egymBlockPos) && L.egymBlockPos >= 1 && L.egymBlockPos <= 6) return L.egymBlockPos;
+  const curDate = L?.date || '';
+  let prior = 0;
+  for (const [k, row] of Object.entries(state.logs)) {
+    const i = Number(k);
+    if (!Number.isInteger(i) || i < 0 || i === idx || !row?.done) continue;
+    if (sessionType(i) !== 'E' || egymMethodOf(row) !== method) continue;
+    const d = effectiveDate(i);
+    if (curDate && d) { if (d < curDate || (d === curDate && i < idx)) prior++; }
+    else if (i < idx) prior++;
+  }
+  return (prior % 6) + 1;
 }
 function effectiveDate(i){
   const L = state.logs[i];
@@ -520,7 +638,7 @@ function weeklyStats(w){
     const i = Number(k);
     if (!Number.isInteger(i) || i < 0 || !L?.done) return;
     const d = effectiveDate(i);
-    if (d && weekOfDate(d) === w) lifts.push({ i, date: d, type: sessionType(i) });
+    if (d && weekOfDate(d) === w) lifts.push({ i, date: d, type: sessionType(i), L });
   });
   lifts.sort((a, b) => a.date.localeCompare(b.date) || a.i - b.i);
   const swims = (state.swims || []).filter(sw => isISO(sw.date) && weekOfDate(sw.date) === w);
@@ -553,15 +671,23 @@ function defaultSwimDraft(){
   return { date: iso(today0()), location: lastLoc || 'LA Fitness', meters: '', laps: '', minutes: '', notes: '' };
 }
 
-// ---------- progression ----------
+// ---------- progression & EGYM summaries ----------
+function isEgymExercise(exId){
+  const found = ALL_EX.find(e => e.id === exId);
+  if (found) return found.type === 'egym';
+  return String(exId || '').startsWith('em_');
+}
 function lastPerf(exId, beforeIdx){
   const curDate = state.logs[beforeIdx]?.date || '';
+  const egym = isEgymExercise(exId);
   const cands = [];
   for (const [k, L] of Object.entries(state.logs)) {
     const i = Number(k);
     if (!Number.isInteger(i) || i < 0 || i === beforeIdx) continue;
     const sets = L?.ex?.[exId];
-    if (!Array.isArray(sets) || !sets.some(hasReps)) continue;
+    if (!Array.isArray(sets)) continue;
+    const hasData = egym ? sets.some(hasAnyEgym) : sets.some(hasReps);
+    if (!hasData) continue;
     const candDate = isISO(L.date) ? L.date : '';
     if (curDate && candDate) {
       if (candDate < curDate || (candDate === curDate && i < beforeIdx)) cands.push({ i, sets, candDate });
@@ -577,6 +703,7 @@ function lastPerf(exId, beforeIdx){
   return { i: cands[0].i, sets: cands[0].sets };
 }
 function firstTimeHint(ex){
+  if (ex.type==='egym') return 'First EGYM visit — log weight, reps, total vol, quality %, and pts.';
   if (ex.type==='w') return `First time: pick a weight you can do for ${ex.lo} reps with 2–3 reps left in the tank.`;
   if (ex.type==='t') return `Start with what you can hold with good form (aim for ${ex.lo}s).`;
   return 'Slow and controlled; lower back stays flat.';
@@ -588,7 +715,23 @@ function prevPlannedSets(prevIdx, ex){
   if (matchIdx >= 0) return setsFor(meta.week, matchIdx, prevList[matchIdx]);
   return setsFor(meta.week, ex.slot ?? 0, ex);
 }
+function egymComparison(ex, sessionIdx){
+  const p = lastPerf(ex.id, sessionIdx);
+  if (!p) return firstTimeHint(ex);
+  const rounds = p.sets.filter(hasAnyEgym);
+  const weights = rounds.map(x => Number(x.w)).filter(n => Number.isFinite(n) && n > 0);
+  const vols = rounds.map(x => Number(x.vol)).filter(n => Number.isFinite(n) && n > 0);
+  const qs = rounds.map(x => Number(x.q)).filter(n => Number.isFinite(n) && n >= 0 && !blank(n));
+  const pts = rounds.map(x => Number(x.pts)).filter(n => Number.isFinite(n) && n > 0);
+  const bits = [];
+  if (weights.length) bits.push(`${Math.max(...weights)} lb`);
+  if (vols.length) bits.push(`${Math.round(vols.reduce((a,b)=>a+b,0))} lb vol`);
+  if (qs.length) bits.push(`${Math.round(qs.reduce((a,b)=>a+b,0)/qs.length)}%`);
+  if (pts.length) bits.push(`~${Math.round(pts.reduce((a,b)=>a+b,0))} pts`);
+  return bits.length ? `Last: ${bits.join(' · ')}` : firstTimeHint(ex);
+}
 function suggestion(ex, sessionIdx){
+  if (ex.type === 'egym') return egymComparison(ex, sessionIdx);
   const p = lastPerf(ex.id, sessionIdx);
   if (!p) return firstTimeHint(ex);
   const planned = prevPlannedSets(p.i, ex);
@@ -616,6 +759,24 @@ function suggestion(ex, sessionIdx){
     return `Last best: ${best}s. Build toward ${ex.hi}s.`;
   }
   return `Last time: ${best} reps/side. Focus on slow control.`;
+}
+function egymSessionTotals(L, exList){
+  let vol = 0, pts = 0, qSum = 0, qCnt = 0, stations = 0;
+  const ids = exList ? exList.filter(e => e.type === 'egym').map(e => e.id) : Object.keys(L?.ex || {}).filter(isEgymExercise);
+  ids.forEach(id => {
+    const arr = L?.ex?.[id];
+    if (!Array.isArray(arr)) return;
+    let logged = false;
+    arr.forEach(r => {
+      if (!hasAnyEgym(r)) return;
+      logged = true;
+      if (validPosNum(r.vol)) vol += Number(r.vol);
+      if (validPosNum(r.pts)) pts += Number(r.pts);
+      if (validNonNegNum(r.q)) { qSum += Number(r.q); qCnt++; }
+    });
+    if (logged) stations++;
+  });
+  return { vol: Math.round(vol), pts: Math.round(pts), avgQ: qCnt ? Math.round(qSum / qCnt) : null, stations, totalStations: ids.length };
 }
 
 // ---------- UI helpers ----------
@@ -728,17 +889,26 @@ window.addEventListener('focus', tickRestTimer);
 function copyLastWeights(ex, idx){
   const p = lastPerf(ex.id, idx);
   if (!p) return 0;
-  const srcWeights = p.sets.map(x => validPosNum(x?.w) ? String(x.w) : '');
-  const fallback = [...srcWeights].reverse().find(Boolean) || '';
-  if (!fallback) return 0;
   const L = log(idx);
   const arr = Array.isArray(L.ex[ex.id]) ? L.ex[ex.id] : (L.ex[ex.id] = []);
-  const n = setsFor(sessionMeta(idx).week, ex.slot, ex);
+  const planned = setsFor(sessionMeta(idx).week, ex.slot, ex);
+  const n = ex.type === 'egym' ? Math.max(planned, arr.length) : planned;
+
+  const srcW = p.sets.map(x => validPosNum(x?.w) ? String(x.w) : '');
+  const fbW = [...srcW].reverse().find(Boolean) || '';
+  const srcR = p.sets.map(x => validPosNum(x?.r) ? String(x.r) : '');
+  const fbR = [...srcR].reverse().find(Boolean) || '';
+  if (ex.type === 'egym' ? (!fbW && !fbR) : !fbW) return 0;
+
   let filledCount = 0;
   for (let k = 0; k < n; k++) {
-    arr[k] = arr[k] || { w:'', r:'' };
-    if (blank(arr[k].w)) {
-      arr[k].w = srcWeights[k] || fallback;
+    arr[k] = arr[k] || (ex.type === 'egym' ? { w:'', r:'', vol:'', q:'', pts:'' } : { w:'', r:'' });
+    if (blank(arr[k].w) && (srcW[k] || fbW)) {
+      arr[k].w = srcW[k] || fbW;
+      filledCount++;
+    }
+    if (ex.type === 'egym' && blank(arr[k].r) && (srcR[k] || fbR)) {
+      arr[k].r = srcR[k] || fbR;
       filledCount++;
     }
   }
@@ -767,6 +937,7 @@ function renderLog(){
 function renderLiftLog(toggleHtml){
   if (current >= sessions.length) current = Math.max(0, sessions.length - 1);
   const s = sessions[current], L = log(current), w = s.week;
+  const isE = s.type === 'E';
   const allDone = sessions.every(x => state.logs[x.i]?.done);
   const opts = sessions.map(x => {
     const done = state.logs[x.i]?.done;
@@ -776,15 +947,106 @@ function renderLiftLog(toggleHtml){
 
   const typeOpts = TEMPLATE_ORDER.map(t => `<option value="${t}" ${t===s.type?'selected':''}>${TEMPLATE_LABELS[t]}</option>`).join('');
   const exList = exercisesFor(s.type, w);
+
+  // 1. Pre-workout Warm-Up card
+  const wu = warmupOf(L);
+  const wuMet = Number(wu.min) >= 10;
+  const wuChips = WARMUP_PRESETS.map(m => `<button type="button" data-wu-min="${m}" class="chip chip-sm${Number(wu.min)===m?' active':''}">${m}m</button>`).join('');
+  const wuFields = wu.type === 'treadmill'
+    ? `<div class="grid2 xs muted">
+        <label class="field">Speed<input type="text" inputmode="decimal" data-wu="pace" placeholder="e.g. 3.2 mph" value="${esc(wu.pace)}" class="input"></label>
+        <label class="field">Incline (%)<input type="text" inputmode="decimal" data-wu="incline" placeholder="e.g. 5" value="${esc(wu.incline)}" class="input"></label>
+      </div>`
+    : `<div class="grid2 xs muted">
+        <label class="field">Level<input type="text" data-wu="level" placeholder="1–3+" value="${esc(wu.level)}" class="input"></label>
+        <label class="field">Steps/min<input type="text" inputmode="decimal" data-wu="pace" placeholder="e.g. 45" value="${esc(wu.pace)}" class="input"></label>
+      </div>`;
+  const warmupHtml = `<div class="card stack-sm" id="warmupCard">
+    <div class="row">
+      <h3>🔥 Warm-Up <span class="xs normal muted">(10 min min.)</span></h3>
+      <span id="wuPill" class="pill${wuMet?' pill-done':''}">${wuMet?'✓ 10m+':'Target 10m+'}</span>
+    </div>
+    <div class="seg seg-bg">
+      <button type="button" data-wu-type="climbmill" class="seg-btn${wu.type==='climbmill'?' seg-active':''}">ClimbMill</button>
+      <button type="button" data-wu-type="treadmill" class="seg-btn${wu.type==='treadmill'?' seg-active':''}">Treadmill</button>
+    </div>
+    <div class="chip-row">
+      ${wuChips}
+      <input id="warmupMin" type="number" inputmode="numeric" data-wu="min" placeholder="min" value="${esc(wu.min)}" class="input min-box" aria-label="Warm-up minutes">
+      <span class="xs muted">min</span>
+    </div>
+    ${wuFields}
+  </div>`;
+
+  // 2. EGYM Program Banner (E-Machine Circuit)
+  const egymMethod = egymMethodOf(L);
+  const blockPos = egymBlockPosOf(current, egymMethod);
+  const egymBannerHtml = isE ? `<div class="card card-egym stack-sm" id="egymBanner">
+    <div class="row">
+      <div>
+        <div class="sm bold">EGYM · Get lean &amp; strong</div>
+        <div class="xs muted">Method block progress (6 sessions)</div>
+      </div>
+      <span class="pill pill-egym">Session ${blockPos} of 6</span>
+    </div>
+    <div class="egym-steps">${[1,2,3,4,5,6].map(n => `<div class="egym-step${n<=blockPos?' filled':''}"></div>`).join('')}</div>
+    <div class="row">
+      <div class="seg seg-bg flex1">
+        ${EGYM_METHODS.map(m => `<button type="button" data-egym-method="${m}" class="seg-btn${egymMethod===m?' seg-active-egym':''}">${m}</button>`).join('')}
+      </div>
+      <div class="hgroup">
+        <button type="button" class="btn btn-sm" id="egymDec" aria-label="Previous block session">−</button>
+        <span class="xs bold mono">${blockPos}/6</span>
+        <button type="button" class="btn btn-sm" id="egymInc" aria-label="Next block session">+</button>
+      </div>
+    </div>
+  </div>` : '';
+
+  // 3. Exercise Cards
   const exHtml = exList.map((ex, idx) => {
-    const n = setsFor(w, idx, ex);
     const sets = Array.isArray(L.ex[ex.id]) ? L.ex[ex.id] : [];
+    const planned = setsFor(w, idx, ex);
+    const prev = (ex.type === 'w' || ex.type === 'egym') ? lastPerf(ex.id, current) : null;
+
+    if (ex.type === 'egym') {
+      const rounds = Math.max(planned, sets.length, 1);
+      const canCopy = !!(prev && prev.sets.some(x => validPosNum(x?.w) || validPosNum(x?.r)));
+      const lastW = prev ? [...prev.sets].map(x => validPosNum(x?.w) ? String(x.w) : '').reverse().find(Boolean) : '';
+      let roundRows = '';
+      for (let k = 0; k < rounds; k++) {
+        const v = sets[k] || { w:'', r:'', vol:'', q:'', pts:'' };
+        roundRows += `<div class="egym-round">
+          ${rounds > 1 ? `<div class="row"><span class="xs bold muted">Round ${k+1}</span>${k > 0 ? `<button type="button" class="btn btn-sm btn-danger" data-del-round="${esc(ex.id)}" data-round="${k}" aria-label="Remove round">✕</button>` : ''}</div>` : ''}
+          <div class="grid2 xs muted">
+            <label class="field">Weight (lb)<input inputmode="decimal" type="number" placeholder="${esc(lastW || '59')}" data-ex="${esc(ex.id)}" data-set="${k}" data-f="w" value="${esc(v.w)}" class="input"></label>
+            <label class="field">Reps<input inputmode="numeric" type="number" placeholder="${ex.lo || 15}" data-ex="${esc(ex.id)}" data-set="${k}" data-f="r" value="${esc(v.r)}" class="input"></label>
+          </div>
+          <div class="grid3 xs muted">
+            <label class="field">Total vol (lb)<input inputmode="numeric" type="number" placeholder="1140" data-ex="${esc(ex.id)}" data-set="${k}" data-f="vol" value="${esc(v.vol)}" class="input"></label>
+            <label class="field">Quality (%)<input inputmode="numeric" type="number" placeholder="100" data-ex="${esc(ex.id)}" data-set="${k}" data-f="q" value="${esc(v.q)}" class="input"></label>
+            <label class="field">Pts<input inputmode="numeric" type="number" placeholder="13" data-ex="${esc(ex.id)}" data-set="${k}" data-f="pts" value="${esc(v.pts)}" class="input"></label>
+          </div>
+        </div>`;
+      }
+      return `<div class="card stack-sm">
+        <div class="card-head">
+          <h3>${idx+1}. ${esc(ex.name)}</h3>
+          <div class="hgroup">
+            ${canCopy?`<button type="button" class="btn btn-sm" data-copy="${esc(ex.id)}">Copy last</button>`:''}
+            <span class="xs muted nowrap">${rounds} ${rounds===1?'round':'rounds'}</span>
+          </div>
+        </div>
+        <p class="xs muted">${esc(suggestion(ex, current))}</p>
+        <div class="stack-xs">${roundRows}</div>
+        <div><button type="button" class="btn btn-sm" data-add-round="${esc(ex.id)}">+ Add round</button></div>
+      </div>`;
+    }
+
     const unit = ex.type==='t' ? 's' : 'reps';
     const range = ex.lo===ex.hi ? ex.lo : `${ex.lo}–${ex.hi}`;
-    const prev = ex.type === 'w' ? lastPerf(ex.id, current) : null;
     const canCopy = !!(prev && prev.sets.some(x => validPosNum(x?.w)));
     let rows = '';
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < planned; k++) {
       const v = sets[k] || { w:'', r:'' };
       rows += `<div class="set-row${ex.type==='w'?'':' single'}">
         <span class="xs muted">S${k+1}</span>
@@ -797,7 +1059,7 @@ function renderLiftLog(toggleHtml){
         <h3>${idx+1}. ${esc(ex.name)}</h3>
         <div class="hgroup">
           ${canCopy?`<button type="button" class="btn btn-sm" data-copy="${esc(ex.id)}">Copy last</button>`:''}
-          <span class="xs muted nowrap">${n} × ${range} ${unit}</span>
+          <span class="xs muted nowrap">${planned} × ${range} ${unit}</span>
         </div>
       </div>
       <p class="xs muted">${esc(suggestion(ex, current))}</p>
@@ -806,8 +1068,37 @@ function renderLiftLog(toggleHtml){
     </div>`;
   }).join('');
 
+  // 4. EGYM Session Summary card (live-updated on input)
+  const egymSummaryHtml = isE ? `<div class="card stack-sm" id="egymSummary"></div>` : '';
+
+  // 5. Bottom Recovery card (Human Touch Ascent + optional cardio/sauna + Notes)
+  const ms = massageOf(L);
+  const msChips = MASSAGE_PRESETS.map(m => `<button type="button" data-ms-min="${m}" class="chip chip-sm${Number(ms.min)===m?' active':''}">${m}m</button>`).join('');
+  const msFlags = MASSAGE_FLAGS.map(([k, label]) => `<button type="button" data-mflag="${k}" class="chip${ms[k]?' active':''}">${label}</button>`).join('');
+  const recoveryHtml = `<div class="card stack-sm" id="recoveryCard">
+    <h3>Recovery</h3>
+    <div class="stack-xs">
+      <div class="xs semibold muted">Massage Chair · Human Touch Ascent</div>
+      <div class="chip-row">
+        ${msChips}
+        <input id="massageMin" type="number" inputmode="numeric" data-ms="min" placeholder="min" value="${esc(ms.min)}" class="input min-box" aria-label="Massage chair minutes">
+        <span class="xs muted">min</span>
+      </div>
+      <div class="chip-row">${msFlags}</div>
+    </div>
+    <hr class="divider">
+    <div class="grid2 xs muted">
+      <label class="field">Post-workout cardio (min)<input type="number" inputmode="numeric" data-misc="cardio" value="${esc(L.cardio)}" class="input"></label>
+      <label class="field">Sauna (min, 10–15)<input type="number" inputmode="numeric" data-misc="sauna" value="${esc(L.sauna)}" class="input"></label>
+    </div>
+    <textarea data-misc="notes" rows="2" placeholder="Notes (how it felt, adjustments…)" class="notes">${esc(L.notes)}</textarea>
+  </div>`;
+
   const dateVal = isISO(L.date) ? L.date : iso(today0());
   const addBanner = allDone ? `<div class="card row"><span class="sm">All ${totalWeeks()} weeks finished!</span><button type="button" id="addWeekLogBtn" class="btn btn-accent">+ Start Week ${totalWeeks()+1}</button></div>` : '';
+  const flowSub = isE
+    ? '10m+ Warm-Up → 7-station EGYM circuit → Human Touch recovery'
+    : `10m+ Warm-Up → lifts (rest 60–90s) → optional cardio (${cardioTarget(w)}m) / recovery`;
 
   $('#tab-log').innerHTML = `
     ${toggleHtml}
@@ -817,7 +1108,7 @@ function renderLiftLog(toggleHtml){
       <div class="row">
         <div>
           <div class="lg bold">${TEMPLATE_LABELS[s.type]} <span class="sm normal muted">· Week ${w} (${phase(w)})</span></div>
-          <div class="xs muted">Warm-up 5–8 min → lifts (rest 60–90s) → cardio ${cardioTarget(w)} min → stretch / sauna</div>
+          <div class="xs muted">${flowSub}</div>
         </div>
         <span class="pill${L.done?' pill-done':''}">${L.done?'Completed':'Not done'}</span>
       </div>
@@ -827,17 +1118,46 @@ function renderLiftLog(toggleHtml){
         <button type="button" id="editExBtn" class="btn">Edit Exercises</button>
       </div>
     </div>
+    ${warmupHtml}
+    ${egymBannerHtml}
     ${exHtml}
-    <div class="card stack-sm">
-      <h3>Cardio &amp; Recovery</h3>
-      <div class="grid2 xs muted">
-        <label class="field">Cardio (min, target ${cardioTarget(w)})<input type="number" inputmode="numeric" data-misc="cardio" value="${esc(L.cardio)}" class="input"></label>
-        <label class="field">Sauna (min, 10–15)<input type="number" inputmode="numeric" data-misc="sauna" value="${esc(L.sauna)}" class="input"></label>
-      </div>
-      <textarea data-misc="notes" rows="2" placeholder="Notes (how it felt, adjustments…)" class="notes">${esc(L.notes)}</textarea>
-    </div>
+    ${egymSummaryHtml}
+    ${recoveryHtml}
     <button id="doneBtn" type="button" class="btn-block ${L.done?'btn-outline':'btn-primary'}">${L.done?'↩︎ Mark as not done':'✅ Complete workout'}</button>`;
 
+  function updateEgymSummary(){
+    const box = $('#egymSummary');
+    if (!box) return;
+    const sum = egymSessionTotals(L, exList);
+    box.innerHTML = `
+      <div class="row">
+        <h3>EGYM Session Summary</h3>
+        <span class="xs muted mono">${sum.stations}/${sum.totalStations} stations</span>
+      </div>
+      <div class="egym-sum-grid">
+        <div class="egym-sum-cell"><div class="sm bold mono">${sum.vol.toLocaleString()} lb</div><div class="xs muted">Total vol</div></div>
+        <div class="egym-sum-cell"><div class="sm bold mono">${sum.avgQ == null ? '—' : sum.avgQ + '%'}</div><div class="xs muted">Avg quality</div></div>
+        <div class="egym-sum-cell"><div class="sm bold mono">${sum.pts}</div><div class="xs muted">Activity pts</div></div>
+      </div>`;
+  }
+  if (isE) updateEgymSummary();
+
+  function syncWarmupUI(){
+    const curMin = Number(L.warmup?.min);
+    const pill = $('#wuPill');
+    if (pill) {
+      const ok = Number.isFinite(curMin) && curMin >= 10;
+      pill.textContent = ok ? '✓ 10m+' : 'Target 10m+';
+      pill.classList.toggle('pill-done', ok);
+    }
+    $('#tab-log').querySelectorAll('[data-wu-min]').forEach(c => c.classList.toggle('active', Number(c.dataset.wuMin) === curMin));
+  }
+  function syncMassageMinUI(){
+    const curMin = Number(L.massage?.min);
+    $('#tab-log').querySelectorAll('[data-ms-min]').forEach(c => c.classList.toggle('active', Number(c.dataset.msMin) === curMin));
+  }
+
+  // Header & Session handlers
   if ($('#addWeekLogBtn')) $('#addWeekLogBtn').onclick = () => { current = addWeek(); renderLog(); };
   $('#sessionSel').onchange = e => {
     if (e.target.value === '__add_week__') { current = addWeek(); renderLog(); return; }
@@ -855,6 +1175,113 @@ function renderLiftLog(toggleHtml){
     save();
   };
   $('#editExBtn').onclick = () => openEditor(s.type);
+
+  // Warm-Up handlers
+  $('#tab-log').querySelectorAll('[data-wu-type]').forEach(b => b.onclick = () => {
+    ensureWarmup(L).type = b.dataset.wuType;
+    save(); renderLog();
+  });
+  $('#tab-log').querySelectorAll('[data-wu-min]').forEach(b => b.onclick = () => {
+    const wObj = ensureWarmup(L);
+    wObj.min = b.dataset.wuMin;
+    save();
+    const inp = $('#warmupMin'); if (inp) inp.value = wObj.min;
+    syncWarmupUI();
+  });
+  $('#tab-log').querySelectorAll('[data-wu]').forEach(inp => inp.oninput = e => {
+    const wObj = ensureWarmup(L);
+    wObj[e.target.dataset.wu] = e.target.value;
+    save();
+    if (e.target.dataset.wu === 'min') syncWarmupUI();
+  });
+
+  // EGYM Banner handlers
+  if (isE) {
+    $('#tab-log').querySelectorAll('[data-egym-method]').forEach(b => b.onclick = () => {
+      L.egymMethod = b.dataset.egymMethod;
+      delete L.egymBlockPos; // recalculate for the chosen method unless overridden
+      save(); renderLog();
+    });
+    $('#egymDec').onclick = () => {
+      L.egymBlockPos = Math.max(1, egymBlockPosOf(current, egymMethodOf(L)) - 1);
+      save(); renderLog();
+    };
+    $('#egymInc').onclick = () => {
+      L.egymBlockPos = Math.min(6, egymBlockPosOf(current, egymMethodOf(L)) + 1);
+      save(); renderLog();
+    };
+  }
+
+  // Exercise & EGYM round handlers
+  $('#tab-log').querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => {
+    const ex = exList.find(e => e.id === btn.dataset.copy);
+    if (!ex) return;
+    const nFilled = copyLastWeights(ex, current);
+    if (nFilled > 0) {
+      const arr = L.ex[ex.id] || [];
+      const escId = CSS.escape ? CSS.escape(ex.id) : ex.id;
+      arr.forEach((v, k) => {
+        const wInp = $('#tab-log').querySelector(`input[data-ex="${escId}"][data-set="${k}"][data-f="w"]`);
+        if (wInp) wInp.value = v.w ?? '';
+        if (ex.type === 'egym') {
+          const rInp = $('#tab-log').querySelector(`input[data-ex="${escId}"][data-set="${k}"][data-f="r"]`);
+          if (rInp) rInp.value = v.r ?? '';
+        }
+      });
+      if (isE) updateEgymSummary();
+      toast(ex.type === 'egym' ? 'Copied last weight & reps' : `Copied ${nFilled} weight${nFilled===1?'':'s'} from last time`);
+    } else toast(ex.type === 'egym' ? 'Weight & reps already filled' : 'All weights already filled');
+  });
+  $('#tab-log').querySelectorAll('[data-add-round]').forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.addRound;
+    const arr = Array.isArray(L.ex[id]) ? L.ex[id] : (L.ex[id] = [{ w:'', r:'', vol:'', q:'', pts:'' }]);
+    if (arr.length === 0) arr.push({ w:'', r:'', vol:'', q:'', pts:'' });
+    arr.push({ w:'', r:'', vol:'', q:'', pts:'' });
+    save(); renderLog();
+  });
+  $('#tab-log').querySelectorAll('[data-del-round]').forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.delRound, k = Number(btn.dataset.round);
+    const arr = L.ex[id];
+    if (Array.isArray(arr) && arr.length > 1) { arr.splice(k, 1); save(); renderLog(); }
+  });
+  $('#tab-log').querySelectorAll('input[data-ex]').forEach(inp => {
+    inp.oninput = e => {
+      const t = e.target, exId = t.dataset.ex;
+      const arr = Array.isArray(L.ex[exId]) ? L.ex[exId] : (L.ex[exId] = []);
+      const k = Number(t.dataset.set);
+      arr[k] = arr[k] || (isEgymExercise(exId) ? { w:'', r:'', vol:'', q:'', pts:'' } : { w:'', r:'' });
+      arr[k][t.dataset.f] = t.value;
+      save();
+      if (isE) updateEgymSummary();
+    };
+    if (inp.dataset.f === 'r') {
+      inp.onchange = e => {
+        if (state.timerAuto && validPosNum(e.target.value)) startRest(state.timerSec || 90);
+      };
+    }
+  });
+
+  // Recovery handlers
+  $('#tab-log').querySelectorAll('[data-ms-min]').forEach(b => b.onclick = () => {
+    const mObj = ensureMassage(L);
+    mObj.min = b.dataset.msMin;
+    save();
+    const inp = $('#massageMin'); if (inp) inp.value = mObj.min;
+    syncMassageMinUI();
+  });
+  $('#tab-log').querySelectorAll('[data-ms]').forEach(inp => inp.oninput = e => {
+    ensureMassage(L)[e.target.dataset.ms] = e.target.value;
+    save();
+    if (e.target.dataset.ms === 'min') syncMassageMinUI();
+  });
+  $('#tab-log').querySelectorAll('[data-mflag]').forEach(b => b.onclick = () => {
+    const mObj = ensureMassage(L), flag = b.dataset.mflag;
+    mObj[flag] = !mObj[flag];
+    save();
+    b.classList.toggle('active', !!mObj[flag]);
+  });
+  $('#tab-log').querySelectorAll('[data-misc]').forEach(inp => inp.oninput = e => { L[e.target.dataset.misc] = e.target.value; save(); });
+
   $('#doneBtn').onclick = () => {
     L.done = !L.done;
     if (L.done) {
@@ -865,31 +1292,6 @@ function renderLiftLog(toggleHtml){
     toast(L.done ? `Nice work! Saved for ${fmt(parseISO(L.date))}` : 'Marked as not done');
     renderLog();
   };
-  $('#tab-log').querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => {
-    const ex = exList.find(e => e.id === btn.dataset.copy);
-    if (!ex) return;
-    const nFilled = copyLastWeights(ex, current);
-    if (nFilled > 0) {
-      const arr = L.ex[ex.id] || [];
-      arr.forEach((v, k) => {
-        const inp = $('#tab-log').querySelector(`input[data-ex="${CSS.escape ? CSS.escape(ex.id) : ex.id}"][data-set="${k}"][data-f="w"]`);
-        if (inp) inp.value = v.w ?? '';
-      });
-      toast(`Copied ${nFilled} weight${nFilled===1?'':'s'} from last time`);
-    } else toast('All weights already filled');
-  });
-  $('#tab-log').querySelectorAll('input[data-ex]').forEach(inp => {
-    inp.oninput = e => {
-      const t = e.target, arr = Array.isArray(L.ex[t.dataset.ex]) ? L.ex[t.dataset.ex] : (L.ex[t.dataset.ex] = []);
-      const k = Number(t.dataset.set); arr[k] = arr[k] || { w:'', r:'' }; arr[k][t.dataset.f] = t.value; save();
-    };
-    if (inp.dataset.f === 'r') {
-      inp.onchange = e => {
-        if (state.timerAuto && validPosNum(e.target.value)) startRest(state.timerSec || 90);
-      };
-    }
-  });
-  $('#tab-log').querySelectorAll('[data-misc]').forEach(inp => inp.oninput = e => { L[e.target.dataset.misc] = e.target.value; save(); });
 }
 
 function renderSwimLog(toggleHtml){
@@ -1032,9 +1434,19 @@ function renderSchedule(){
     const liftPct = gL > 0 ? Math.min(100, st.lifts.length / gL * 100) : 100;
     const swimPct = gS > 0 ? Math.min(100, st.swims.length / gS * 100) : 100;
 
-    const doneBadges = st.lifts.map(lf =>
-      `<button type="button" class="badge badge-lift" data-go-lift="${lf.i}">✓ ${lf.type} · ${esc(fmt(parseISO(lf.date)))}</button>`
-    ).join('');
+    const doneBadges = st.lifts.map(lf => {
+      const bits = [`<button type="button" class="badge badge-lift" data-go-lift="${lf.i}">✓ ${lf.type} · ${esc(fmt(parseISO(lf.date)))}</button>`];
+      const wuMin = Number(lf.L?.warmup?.min) || 0;
+      if (wuMin > 0) {
+        const mach = lf.L.warmup.type === 'treadmill' ? 'Treadmill' : 'ClimbMill';
+        bits.push(`<button type="button" class="badge badge-meta" data-go-lift="${lf.i}">🔥 ${Math.round(wuMin)}m ${mach}</button>`);
+      }
+      const msMin = Number(lf.L?.massage?.min) || 0;
+      if (msMin > 0) {
+        bits.push(`<button type="button" class="badge badge-meta" data-go-lift="${lf.i}">🪑 ${Math.round(msMin)}m chair</button>`);
+      }
+      return bits.join('');
+    }).join('');
     const swimBadges = st.swims.map(sw =>
       `<button type="button" class="badge badge-swim" data-go-swim="${esc(sw.id)}">🏊 ${sw.meters || 0}m · ${esc(fmt(parseISO(sw.date)))}</button>`
     ).join('');
@@ -1114,20 +1526,38 @@ function renderProgress(){
   const curW = weekOfDate(iso(today0()));
   const curMeters = curW >= 1 ? weeklyStats(curW).meters : 0;
   const totalMeters = (state.swims || []).reduce((a, sw) => a + (Number(sw.meters) || 0), 0);
-  const sum = f => doneKeys.reduce((a, [, L]) => a + (Number(L[f]) || 0), 0);
+  const warmupMin = doneKeys.reduce((a, [, L]) => a + (Number(L.warmup?.min) || 0) + (Number(L.cardio) || 0), 0);
+  const massageMin = doneKeys.reduce((a, [, L]) => a + (Number(L.massage?.min) || 0), 0);
+  const saunaMin = doneKeys.reduce((a, [, L]) => a + (Number(L.sauna) || 0), 0);
+  const totalEgymPts = doneKeys.reduce((a, [, L]) => a + egymSessionTotals(L).pts, 0);
   const stat = (label, val, sub) => `<div class="card"><div class="num">${val}</div><div class="xs muted">${label}</div>${sub?`<div class="xs muted">${sub}</div>`:''}</div>`;
 
   // Chart data
-  const isSwimChart = chartEx === '__swim__';
-  if (!isSwimChart && !ALL_EX.some(e => e.id === chartEx)) chartEx = 'legpress';
-  const ex = isSwimChart ? null : ALL_EX.find(e => e.id === chartEx);
+  const SPECIAL = ['__swim__', '__egym_vol__', '__egym_pts__'];
+  const isSpecial = SPECIAL.includes(chartEx);
+  if (!isSpecial && !ALL_EX.some(e => e.id === chartEx)) chartEx = 'legpress';
+  const ex = isSpecial ? null : ALL_EX.find(e => e.id === chartEx);
   const pts = [];
 
-  if (isSwimChart) {
+  if (chartEx === '__swim__') {
     [...(state.swims || [])]
       .filter(sw => isISO(sw.date) && validPosNum(sw.meters))
       .sort((a, b) => a.date.localeCompare(b.date))
       .forEach((sw, idx) => pts.push({ i: idx, label: fmt(parseISO(sw.date)), v: Number(sw.meters) }));
+  } else if (chartEx === '__egym_vol__' || chartEx === '__egym_pts__') {
+    const entries = [];
+    Object.entries(state.logs).forEach(([k, L]) => {
+      const i = Number(k);
+      if (!Number.isInteger(i) || i < 0 || !L?.ex) return;
+      const tot = egymSessionTotals(L);
+      const val = chartEx === '__egym_vol__' ? tot.vol : tot.pts;
+      if (!(val > 0)) return;
+      const d = effectiveDate(i);
+      const label = d ? fmt(parseISO(d)) : `W${Math.floor(i/3)+1} L${(i%3)+1}`;
+      entries.push({ i, d, label, v: val });
+    });
+    entries.sort((a, b) => (a.d && b.d && a.d !== b.d) ? a.d.localeCompare(b.d) : a.i - b.i);
+    entries.forEach(p => pts.push(p));
   } else {
     const entries = [];
     Object.entries(state.logs).forEach(([k, L]) => {
@@ -1135,33 +1565,46 @@ function renderProgress(){
       if (!Number.isInteger(i) || i < 0) return;
       const sets = L?.ex?.[chartEx];
       if (!Array.isArray(sets)) return;
-      const vals = ex.type === 'w'
-        ? sets.filter(x => hasReps(x) && validPosNum(x.w)).map(x => Number(x.w)) // never plot 0 lb
-        : sets.filter(hasReps).map(x => Number(x.r) || 0);
-      if (!vals.length) return;
+      let val = 0;
+      if (ex.type === 'egym') {
+        const vols = sets.filter(x => validPosNum(x?.vol)).map(x => Number(x.vol));
+        if (!vols.length) return;
+        val = Math.round(vols.reduce((a, b) => a + b, 0));
+      } else if (ex.type === 'w') {
+        const ws = sets.filter(x => hasReps(x) && validPosNum(x.w)).map(x => Number(x.w));
+        if (!ws.length) return;
+        val = Math.max(...ws);
+      } else {
+        const rs = sets.filter(hasReps).map(x => Number(x.r) || 0);
+        if (!rs.length) return;
+        val = Math.max(...rs);
+      }
       const d = effectiveDate(i);
       const label = d ? fmt(parseISO(d)) : `W${Math.floor(i/3)+1} L${(i%3)+1}`;
-      entries.push({ i, d, label, v: Math.max(...vals) });
+      entries.push({ i, d, label, v: val });
     });
-    entries.sort((a, b) => {
-      if (a.d && b.d && a.d !== b.d) return a.d.localeCompare(b.d);
-      return a.i - b.i;
-    });
+    entries.sort((a, b) => (a.d && b.d && a.d !== b.d) ? a.d.localeCompare(b.d) : a.i - b.i);
     entries.forEach(p => pts.push(p));
   }
 
+  const isEgymChart = chartEx === '__egym_vol__' || chartEx === '__egym_pts__' || ex?.type === 'egym';
+  const stroke = chartEx === '__swim__' ? 'var(--swim)' : isEgymChart ? 'var(--egym)' : 'var(--chart-1)';
   let chart;
   if (pts.length < 1) {
-    chart = `<p class="sm muted empty">${isSwimChart ? 'No swims logged yet.' : 'No data yet. Log weight and reps to see your progress!'}</p>`;
+    const emptyMsg = chartEx === '__swim__'
+      ? 'No swims logged yet.'
+      : isEgymChart
+        ? 'No EGYM results logged yet. Enter Total vol or Pts to plot progress!'
+        : 'No data yet. Log weight and reps to see your progress!';
+    chart = `<p class="sm muted empty">${emptyMsg}</p>`;
   } else {
-    const W=600, H=220, P={l:44,r:12,t:12,b:28};
+    const W=600, H=220, P={l:48,r:12,t:12,b:28};
     const vmin=Math.min(...pts.map(p=>p.v)), vmax=Math.max(...pts.map(p=>p.v));
     const lo = Math.max(0, Math.floor(vmin - (vmax - vmin || 10) * 0.2));
     const hi = Math.ceil(vmax + (vmax - vmin || 10) * 0.2);
     const x = j => P.l + (pts.length===1 ? (W-P.l-P.r)/2 : j*(W-P.l-P.r)/(pts.length-1));
     const y = v => P.t + (H-P.t-P.b)*(1-(v-lo)/(hi-lo||1));
     const ticks = [lo, Math.round((lo+hi)/2), hi];
-    const stroke = isSwimChart ? 'var(--swim)' : 'var(--chart-1)';
     chart = `<svg viewBox="0 0 ${W} ${H}" class="chart">
       ${ticks.map(tk=>`<line x1="${P.l}" x2="${W-P.r}" y1="${y(tk)}" y2="${y(tk)}" stroke="var(--border)"/><text x="${P.l-6}" y="${y(tk)+4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${tk}</text>`).join('')}
       <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${pts.map((p,j)=>`${x(j)},${y(p.v)}`).join(' ')}"/>
@@ -1174,7 +1617,13 @@ function renderProgress(){
   const abOpts = ALL_EX.filter(e => e.group === 'AB').map(e => `<option value="${esc(e.id)}" ${e.id===chartEx?'selected':''}>${optLabel(e)}</option>`).join('');
   const eOpts = ALL_EX.filter(e => e.group === 'E').map(e => `<option value="${esc(e.id)}" ${e.id===chartEx?'selected':''}>${optLabel(e)}</option>`).join('');
   const cOpts = ALL_EX.filter(e => e.group === 'custom').map(e => `<option value="${esc(e.id)}" ${e.id===chartEx?'selected':''}>${optLabel(e)}</option>`).join('');
-  const unit = isSwimChart ? 'Distance (m) per swim' : ex.type==='w' ? 'Top weight (lb) per session' : ex.type==='t' ? 'Longest hold (s) per session' : 'Best reps per session';
+  const unit = chartEx === '__swim__' ? 'Distance (m) per swim'
+    : chartEx === '__egym_vol__' ? 'Total EGYM volume (lb) per session'
+    : chartEx === '__egym_pts__' ? 'Total EGYM activity points per session'
+    : ex.type === 'egym' ? 'Total volume (lb) per session'
+    : ex.type === 'w' ? 'Top weight (lb) per session'
+    : ex.type === 't' ? 'Longest hold (s) per session'
+    : 'Best reps per session';
   const pct12 = Math.min(100, Math.round(doneCount / 36 * 100));
 
   $('#tab-progress').innerHTML = `
@@ -1183,8 +1632,10 @@ function renderProgress(){
       ${stat('Weekly streak', `${streak} wk 🔥`, `Goal: ${state.goals.lifts}L + ${state.goals.swims}S`)}
       ${stat('Swim meters', `${totalMeters}m`, `This wk: ${curMeters}m`)}
       ${stat('Swims logged', state.swims.length)}
-      ${stat('Cardio minutes', sum('cardio'))}
-      ${stat('Sauna minutes', sum('sauna'))}
+      ${stat('Warm-up min', Math.round(warmupMin))}
+      ${stat('Massage min', Math.round(massageMin))}
+      ${stat('Sauna min', Math.round(saunaMin))}
+      ${stat('Total EGYM pts', totalEgymPts)}
     </div>
     <div class="card stack-sm">
       <div class="track"><div class="fill" style="width:${pct12}%"></div></div>
@@ -1194,9 +1645,13 @@ function renderProgress(){
       <div class="row">
         <h3>Progress chart</h3>
         <select id="chartSel" class="select-sm" aria-label="Chart metric">
-          <optgroup label="Swimming"><option value="__swim__" ${isSwimChart?'selected':''}>Swim Distance (m)</option></optgroup>
+          <optgroup label="EGYM Summary">
+            <option value="__egym_vol__" ${chartEx==='__egym_vol__'?'selected':''}>EGYM Total Volume (lb)</option>
+            <option value="__egym_pts__" ${chartEx==='__egym_pts__'?'selected':''}>EGYM Activity Points</option>
+          </optgroup>
+          <optgroup label="Swimming"><option value="__swim__" ${chartEx==='__swim__'?'selected':''}>Swim Distance (m)</option></optgroup>
+          <optgroup label="EGYM Circuit">${eOpts}</optgroup>
           <optgroup label="Workout A &amp; B">${abOpts}</optgroup>
-          <optgroup label="E-Machine Circuit">${eOpts}</optgroup>
           ${cOpts ? `<optgroup label="Custom / Past">${cOpts}</optgroup>` : ''}
         </select>
       </div>
@@ -1242,7 +1697,7 @@ function renderEditor(){
   const slots = getTemplate(editorType);
   const splitNote = (editorType === 'A' || editorType === 'B')
     ? `<p class="xs muted">Editing Week ${w < SWITCH_WEEK ? `1–${SWITCH_WEEK-1} (machine variants)` : `${SWITCH_WEEK}+ (dumbbell variants)`}. Split variants keep separate histories.</p>`
-    : `<p class="xs muted">E-Machine Circuit uses separate <code>em_*</code> IDs so history stays distinct from Workout A/B.</p>`;
+    : `<p class="xs muted">EGYM Circuit uses 7 stations with <code>em_*</code> IDs (1 round default, Before/Result metrics).</p>`;
 
   const rowsHtml = slots.map((slot, sIdx) => {
     const vIdx = activeVariantIndex(slot, w);
@@ -1257,6 +1712,7 @@ function renderEditor(){
       </div>
       <div class="row-tight">
         <select class="select-sm" data-ef="type" aria-label="Exercise type">
+          <option value="egym" ${ex.type==='egym'?'selected':''}>EGYM Machine</option>
           <option value="w" ${ex.type==='w'?'selected':''}>Weight (lb)</option>
           <option value="t" ${ex.type==='t'?'selected':''}>Timed (s)</option>
           <option value="bw" ${ex.type==='bw'?'selected':''}>Bodyweight</option>
@@ -1264,10 +1720,10 @@ function renderEditor(){
         <span class="xs muted">ID: ${esc(ex.id)}</span>
       </div>
       <div class="ed-nums xs muted">
-        <label class="field">Min<input type="number" inputmode="numeric" class="input" data-ef="lo" value="${ex.lo}"></label>
+        <label class="field">${ex.type==='egym'?'Reps':'Min'}<input type="number" inputmode="numeric" class="input" data-ef="lo" value="${ex.lo}"></label>
         <label class="field">Max<input type="number" inputmode="numeric" class="input" data-ef="hi" value="${ex.hi}"></label>
         <label class="field">Inc<input type="number" inputmode="decimal" class="input" data-ef="inc" value="${ex.inc}"></label>
-        <label class="field">Sets<input type="number" inputmode="numeric" class="input" data-ef="sets" placeholder="auto" value="${esc(setsVal)}"></label>
+        <label class="field">${ex.type==='egym'?'Rounds':'Sets'}<input type="number" inputmode="numeric" class="input" data-ef="sets" placeholder="auto" value="${esc(setsVal)}"></label>
       </div>
     </div>`;
   }).join('');
@@ -1278,7 +1734,7 @@ function renderEditor(){
       <button type="button" class="btn btn-sm" id="edClose">✕ Close</button>
     </div>
     <div class="seg">
-      ${TEMPLATE_ORDER.map(t => `<button type="button" class="seg-btn${t===editorType?' seg-active':''}" data-ed-tpl="${t}">${t==='E'?'E-Machine':TEMPLATE_LABELS[t]}</button>`).join('')}
+      ${TEMPLATE_ORDER.map(t => `<button type="button" class="seg-btn${t===editorType?' seg-active':''}" data-ed-tpl="${t}">${t==='E'?'EGYM (E)':TEMPLATE_LABELS[t]}</button>`).join('')}
     </div>
     ${splitNote}
     <div class="stack-xs">${rowsHtml}</div>
@@ -1304,7 +1760,11 @@ function renderEditor(){
         if (!target) return;
         const val = e.target.value;
         if (f === 'name') target.name = val;
-        else if (f === 'type') target.type = val;
+        else if (f === 'type') {
+          target.type = val;
+          if (val === 'egym' && !target.sets) target.defaultSets = 1;
+          save(); refreshAllEx(); renderEditor(); return;
+        }
         else if (f === 'lo') { target.lo = Math.max(1, Math.round(Number(val) || 1)); if (target.hi < target.lo) target.hi = target.lo; }
         else if (f === 'hi') target.hi = Math.max(target.lo, Math.round(Number(val) || target.lo));
         else if (f === 'inc') target.inc = Math.max(0, Number.isFinite(Number(val)) ? Number(val) : 0);
@@ -1343,10 +1803,13 @@ function renderEditor(){
   $('#edAdd').onclick = () => {
     const list = ensureCustomSlots(editorType);
     list.push([{
-      id: uid('cx_new'),
-      name: 'New Exercise',
-      lo: 10, hi: 12, inc: 5, type: 'w',
-      ...(editorType === 'E' ? { defaultSets: 3 } : {}),
+      id: uid(editorType === 'E' ? 'em_custom' : 'cx_new'),
+      name: editorType === 'E' ? 'New EGYM Station' : 'New Exercise',
+      lo: editorType === 'E' ? 15 : 10,
+      hi: editorType === 'E' ? 15 : 12,
+      inc: editorType === 'E' ? 0 : 5,
+      type: editorType === 'E' ? 'egym' : 'w',
+      ...(editorType === 'E' ? { defaultSets: 1 } : {}),
       slot: list.length,
     }]);
     save(); refreshAllEx(); renderEditor();
@@ -1382,7 +1845,7 @@ $('#startDate').onchange = e => {
   showTab(activeTab());
 };
 
-// Export / Import (localStorage key eos-tracker-v1; backward compatible with {start, logs} backups)
+// Export / Import (localStorage key eos-tracker-v1; backward compatible with v1/v2 backups)
 $('#exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `eos-tracker-${iso(new Date())}.json`;
