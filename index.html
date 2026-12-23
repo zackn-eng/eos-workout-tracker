@@ -99,6 +99,7 @@
   .date-input-bg{background:var(--background)}
   .select{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);font-size:14px}
   .select-sm{padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:13px;max-width:100%}
+  .select-full{width:100%}
   .input{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);text-align:center;font-variant-numeric:tabular-nums}
   .input-left{text-align:left;font-size:13px;padding:5px 8px}
   .notes{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);color:var(--foreground);font-size:14px;resize:vertical}
@@ -271,6 +272,9 @@ const MASSAGE_FLAGS = [
 const EGYM_METHODS = ['Eccentric', 'Classic'];
 const TEMPLATE_ORDER = ['A', 'B', 'E'];
 const TEMPLATE_LABELS = { A:'Workout A', B:'Workout B', E:'E-Machine Circuit' };
+const ROTATION_ORDER = ['EAB', 'AB', 'EEE'];
+const ROTATION_LABELS = { EAB:'Mix (EGYM + A + B)', AB:'A / B Alternating', EEE:'All EGYM' };
+const DEFAULT_ROTATION = 'EAB';
 const DEFAULT_GOALS = { lifts:3, swims:2 };
 const LEGACY_EM_NAMES = { em_row:'E-Seated Row (Legacy)', em_pulldown:'E-Lat Pulldown (Legacy)' };
 
@@ -463,6 +467,27 @@ function sanitizeMassage(ms){
     extension: ms.extension === true,
   };
 }
+function hasLoggedSets(L){
+  if (!L || !L.ex || typeof L.ex !== 'object') return false;
+  return Object.values(L.ex).some(arr => Array.isArray(arr) && arr.some(x => !isEmptySet(x)));
+}
+const WORKOUT_A_IDS = new Set(['legpress','chest_machine','chest_db','pulldown','rdl','plank']);
+const WORKOUT_B_IDS = new Set(['goblet','row','shoulder_machine','shoulder_db','legcurl','deadbug']);
+function inferLoggedType(i, L){
+  const ids = Object.entries(L?.ex || {})
+    .filter(([, arr]) => Array.isArray(arr) && arr.some(x => !isEmptySet(x)))
+    .map(([id]) => id);
+  if (ids.some(id => id.startsWith('em_'))) return 'E';
+  if (ids.some(id => WORKOUT_B_IDS.has(id))) return 'B';
+  if (ids.some(id => WORKOUT_A_IDS.has(id))) return 'A';
+  return i % 2 === 0 ? 'A' : 'B'; // legacy alternating default fallback
+}
+function defaultTypeFor(i, rot){
+  const r = ROTATION_ORDER.includes(rot) ? rot : DEFAULT_ROTATION;
+  if (r === 'AB') return i % 2 === 0 ? 'A' : 'B';
+  if (r === 'EEE') return 'E';
+  return ['E', 'A', 'B'][i % 3];
+}
 function migrateState(s){ // idempotent; returns null for an invalid shape
   if (!s || typeof s !== 'object' || !isISO(s.start)) return null;
   if (!s.logs || typeof s.logs !== 'object' || Array.isArray(s.logs)) return null;
@@ -479,6 +504,7 @@ function migrateState(s){ // idempotent; returns null for an invalid shape
       }
     }
     if (L.type && !TEMPLATE_ORDER.includes(L.type)) delete L.type;
+    if (!L.type && (L.done || hasLoggedSets(L))) L.type = inferLoggedType(i, L);
     if (L.date && !isISO(L.date)) delete L.date;
     if ('warmup' in L) {
       const cleanWu = sanitizeWarmup(L.warmup);
@@ -500,6 +526,7 @@ function migrateState(s){ // idempotent; returns null for an invalid shape
     lifts: Number.isInteger(Number(g.lifts)) && Number(g.lifts) >= 0 && !blank(g.lifts) ? Number(g.lifts) : DEFAULT_GOALS.lifts,
     swims: Number.isInteger(Number(g.swims)) && Number(g.swims) >= 0 && !blank(g.swims) ? Number(g.swims) : DEFAULT_GOALS.swims,
   };
+  s.rotation = ROTATION_ORDER.includes(s.rotation) ? s.rotation : DEFAULT_ROTATION;
   s.swims = Array.isArray(s.swims) ? s.swims.map(sanitizeSwim).filter(Boolean) : [];
   const cleanCustom = {};
   if (s.customEx && typeof s.customEx === 'object' && !Array.isArray(s.customEx)) {
@@ -528,6 +555,7 @@ function freshState(startStr){
     start: startStr || iso(mondayOf(new Date())),
     totalWeeks: BASE_WEEKS,
     goals: { ...DEFAULT_GOALS },
+    rotation: DEFAULT_ROTATION,
     logs: {},
     swims: [],
     customEx: {},
@@ -548,8 +576,10 @@ try { if (localStorage.getItem(KEY) !== null) save(); } catch(e) {} // persist m
 // ---------- flexible schedule helpers ----------
 function totalWeeks(){ return Math.max(BASE_WEEKS, Number(state.totalWeeks) || BASE_WEEKS, maxWeekFromLogs(state.logs)); }
 function sessionType(i){
-  const t = state.logs[i]?.type;
-  return TEMPLATE_ORDER.includes(t) ? t : (i % 2 === 0 ? 'A' : 'B');
+  const L = state.logs[i];
+  if (TEMPLATE_ORDER.includes(L?.type)) return L.type;
+  if (L?.done || hasLoggedSets(L)) return inferLoggedType(i, L);
+  return defaultTypeFor(i, state.rotation);
 }
 function sessionMeta(i){ return { i, week: Math.floor(i / 3) + 1, slotInWeek: i % 3, type: sessionType(i) }; }
 function getSessions(){
@@ -1218,6 +1248,7 @@ function renderLiftLog(toggleHtml){
     if (!ex) return;
     const nFilled = copyLastWeights(ex, current);
     if (nFilled > 0) {
+      if (!L.type) { L.type = s.type; save(); }
       const arr = L.ex[ex.id] || [];
       const escId = CSS.escape ? CSS.escape(ex.id) : ex.id;
       arr.forEach((v, k) => {
@@ -1251,6 +1282,7 @@ function renderLiftLog(toggleHtml){
       const k = Number(t.dataset.set);
       arr[k] = arr[k] || (isEgymExercise(exId) ? { w:'', r:'', vol:'', q:'', pts:'' } : { w:'', r:'' });
       arr[k][t.dataset.f] = t.value;
+      if (!L.type && !blank(t.value)) L.type = s.type;
       save();
       if (isE) updateEgymSummary();
     };
@@ -1285,6 +1317,7 @@ function renderLiftLog(toggleHtml){
   $('#doneBtn').onclick = () => {
     L.done = !L.done;
     if (L.done) {
+      if (!L.type) L.type = s.type;
       const picked = $('#sessionDate').value;
       L.date = isISO(picked) ? picked : (isISO(L.date) ? L.date : iso(today0()));
     }
@@ -1476,6 +1509,7 @@ function renderSchedule(){
     </div>`;
   }
 
+  const rotOpts = ROTATION_ORDER.map(r => `<option value="${r}" ${r===state.rotation?'selected':''}>${ROTATION_LABELS[r]}</option>`).join('');
   $('#tab-schedule').innerHTML = `
     <div class="card stack-sm">
       <div class="row">
@@ -1486,6 +1520,9 @@ function renderSchedule(){
         <label class="field">Lifts / week<input id="goalLifts" type="number" min="0" max="14" inputmode="numeric" class="input" value="${gL}"></label>
         <label class="field">Swims / week<input id="goalSwims" type="number" min="0" max="14" inputmode="numeric" class="input" value="${gS}"></label>
       </div>
+      <label class="field xs muted">Default weekly rotation
+        <select id="rotationSel" class="select-sm select-full" aria-label="Default weekly rotation">${rotOpts}</select>
+      </label>
       <div class="grid2">
         <button id="nextLiftBtn" type="button" class="btn btn-accent">Next Lift →</button>
         <button id="quickSwimBtn" type="button" class="btn btn-swim">+ Log Swim</button>
@@ -1496,6 +1533,15 @@ function renderSchedule(){
 
   $('#goalLifts').onchange = e => { state.goals.lifts = Math.max(0, Math.round(Number(e.target.value) || 0)); save(); renderSchedule(); };
   $('#goalSwims').onchange = e => { state.goals.swims = Math.max(0, Math.round(Number(e.target.value) || 0)); save(); renderSchedule(); };
+  $('#rotationSel').onchange = e => {
+    if (!ROTATION_ORDER.includes(e.target.value)) return;
+    state.rotation = e.target.value;
+    syncSessions();
+    save();
+    toast(`Weekly rotation: ${ROTATION_LABELS[state.rotation]}`);
+    renderSchedule();
+    renderLog();
+  };
   $('#nextLiftBtn').onclick = () => {
     const nxt = sessions.find(x => !state.logs[x.i]?.done);
     current = nxt ? nxt.i : addWeek();
