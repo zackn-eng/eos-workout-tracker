@@ -83,6 +83,7 @@
   .btn-swim{background:var(--swim);border-color:transparent;color:#fff}
   .btn-egym{background:var(--egym);border-color:transparent;color:#fff}
   .btn-danger{color:var(--error);border-color:var(--border);background:transparent}
+  .btn-danger-solid{background:var(--error);border-color:transparent;color:#fff}
   .btn-block{display:block;width:100%;padding:12px;border-radius:12px;font-weight:600;border:1px solid transparent;cursor:pointer}
   .btn-primary{background:var(--primary);color:var(--primary-foreground)}
   .btn-outline{background:var(--card);border-color:var(--border)}
@@ -144,6 +145,7 @@
   .egym-dec:active{background:var(--border)}
   .egym-sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
   .egym-sum-cell{padding:8px 6px;border:1px solid var(--border);border-radius:8px;background:var(--background)}
+  .egym-restore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:8px;border-top:1px solid var(--border)}
 
   /* Warm-up & Recovery compact input row */
   .chip-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -1061,6 +1063,8 @@ function renderLiftLog(toggleHtml){
   // 2. EGYM Program Banner (E-Machine Circuit — zero text inputs)
   const egymMethod = egymMethodOf(L);
   const blockPos = egymBlockPosOf(current, egymMethod);
+  const customE = isE && state.customEx?.E ? normalizeSlots(state.customEx.E) : null;
+  const showEgymRestore = !!(customE && customE.length < DEFAULT_EX.E.length);
   const egymBannerHtml = isE ? `<div class="card card-egym stack-sm" id="egymBanner">
     <div class="row">
       <div>
@@ -1084,6 +1088,10 @@ function renderLiftLog(toggleHtml){
       <span class="xs muted">Tap any station for +1 round</span>
       <button type="button" class="btn btn-sm btn-egym" id="egymFullCircuit">+1 Full Circuit</button>
     </div>
+    ${showEgymRestore ? `<div class="egym-restore" id="egymRestoreNotice">
+      <span class="xs muted">Showing ${customE.length} of ${DEFAULT_EX.E.length} default stations</span>
+      <button type="button" class="btn btn-sm" id="egymRestoreBtn">Restore 7 default stations</button>
+    </div>` : ''}
   </div>` : '';
 
   // 3. Exercise Cards
@@ -1305,6 +1313,11 @@ function renderLiftLog(toggleHtml){
       updateEgymSummary();
       if (state.timerAuto) startRest(state.timerSec || 90);
       toast('Logged +1 full circuit');
+    };
+    if ($('#egymRestoreBtn')) $('#egymRestoreBtn').onclick = () => {
+      delete state.customEx.E;
+      save(); refreshAllEx(); renderLog();
+      toast('Restored 7 default EGYM stations');
     };
   }
 
@@ -1789,9 +1802,22 @@ function renderProgress(){
 
 // ---------- In-App Exercise Editor Modal ----------
 let editorType = 'A';
-function ensureCustomSlots(type){
-  if (!state.customEx[type]) state.customEx[type] = clone(DEFAULT_EX[type]);
-  return state.customEx[type];
+let editorDraft = null;
+let pendingDelSlot = null;
+function getDraftTemplate(type){
+  const t = TEMPLATE_ORDER.includes(type) ? type : 'A';
+  const custom = editorDraft ? normalizeSlots(editorDraft[t]) : null;
+  const base = custom || clone(DEFAULT_EX[t]);
+  base.forEach((slot, idx) => slot.forEach(e => { e.slot = idx; }));
+  return base;
+}
+function ensureDraftSlots(type){
+  if (!editorDraft) editorDraft = clone(state.customEx || {});
+  if (!editorDraft[type]) editorDraft[type] = clone(DEFAULT_EX[type]);
+  return editorDraft[type];
+}
+function templatesEqual(a, b){
+  return JSON.stringify(normalizeSlots(a)) === JSON.stringify(normalizeSlots(b));
 }
 function activeVariantIndex(slot, week){
   const idx = slot.findIndex(e => variantActiveInWeek(e, week));
@@ -1799,18 +1825,37 @@ function activeVariantIndex(slot, week){
 }
 function openEditor(type){
   editorType = TEMPLATE_ORDER.includes(type) ? type : 'A';
+  editorDraft = clone(state.customEx || {});
+  pendingDelSlot = null;
   renderEditor();
   $('#editorModal').classList.remove('hidden');
 }
-function closeEditor(){
+function cancelEditor(){
+  editorDraft = null;
+  pendingDelSlot = null;
   $('#editorModal').classList.add('hidden');
+}
+function saveEditor(){
+  const nextCustom = {};
+  TEMPLATE_ORDER.forEach(t => {
+    if (editorDraft && editorDraft[t]) {
+      const norm = normalizeSlots(editorDraft[t]);
+      if (norm && !templatesEqual(norm, DEFAULT_EX[t])) nextCustom[t] = norm;
+    }
+  });
+  state.customEx = nextCustom;
+  editorDraft = null;
+  pendingDelSlot = null;
+  $('#editorModal').classList.add('hidden');
+  save();
   refreshAllEx();
   if (activeTab() === 'log') renderLog();
   else if (activeTab() === 'progress') renderProgress();
+  toast('Saved exercises');
 }
 function renderEditor(){
   const w = sessionMeta(current).week;
-  const slots = getTemplate(editorType);
+  const slots = getDraftTemplate(editorType);
   const splitNote = (editorType === 'A' || editorType === 'B')
     ? `<p class="xs muted">Editing Week ${w < SWITCH_WEEK ? `1–${SWITCH_WEEK-1} (machine variants)` : `${SWITCH_WEEK}+ (dumbbell variants)`}. Split variants keep separate histories.</p>`
     : `<p class="xs muted">EGYM Circuit uses 7 one-tap stations with <code>em_*</code> IDs.</p>`;
@@ -1819,12 +1864,13 @@ function renderEditor(){
     const vIdx = activeVariantIndex(slot, w);
     const ex = slot[vIdx];
     const setsVal = ex.sets ?? ex.defaultSets ?? '';
+    const armed = pendingDelSlot === sIdx;
     return `<div class="ed-row" data-slot="${sIdx}" data-var="${vIdx}">
       <div class="row-tight">
         <span class="xs muted bold">${sIdx+1}.</span>
         <input type="text" class="input input-left flex1" data-ef="name" placeholder="Exercise name…" value="${esc(ex.name)}">
         <button type="button" class="btn btn-sm" data-ed-swap="${sIdx}" title="Replace with a fresh ID so history starts clean">Swap</button>
-        <button type="button" class="btn btn-sm btn-danger" data-ed-del="${sIdx}" aria-label="Remove exercise">✕</button>
+        <button type="button" class="btn btn-sm ${armed ? 'btn-danger-solid' : 'btn-danger'}" data-ed-del="${sIdx}" aria-label="${armed ? `Confirm remove ${esc(ex.name)}` : `Remove ${esc(ex.name)}`}">${armed ? 'Remove?' : '✕'}</button>
       </div>
       <div class="row-tight">
         <select class="select-sm" data-ef="type" aria-label="Exercise type">
@@ -1847,7 +1893,7 @@ function renderEditor(){
   $('#editorPanel').innerHTML = `
     <div class="row">
       <h2 id="editorTitle">Edit Exercises</h2>
-      <button type="button" class="btn btn-sm" id="edClose">✕ Close</button>
+      <button type="button" class="btn btn-sm" id="edClose" aria-label="Cancel">✕ Cancel</button>
     </div>
     <div class="seg">
       ${TEMPLATE_ORDER.map(t => `<button type="button" class="seg-btn${t===editorType?' seg-active':''}" data-ed-tpl="${t}">${t==='E'?'EGYM (E)':TEMPLATE_LABELS[t]}</button>`).join('')}
@@ -1858,12 +1904,18 @@ function renderEditor(){
       <button type="button" class="btn btn-accent" id="edAdd">+ Add Exercise</button>
       <button type="button" class="btn btn-danger" id="edReset">Reset template to defaults</button>
     </div>
-    <button type="button" class="btn-block btn-primary" id="edDone">Done</button>`;
+    <div class="grid2">
+      <button type="button" class="btn-block btn-outline" id="edCancel">Cancel</button>
+      <button type="button" class="btn-block btn-primary" id="edSave">Save</button>
+    </div>`;
 
-  $('#edClose').onclick = closeEditor;
-  $('#edDone').onclick = closeEditor;
+  $('#edClose').onclick = cancelEditor;
+  $('#edCancel').onclick = cancelEditor;
+  $('#edSave').onclick = saveEditor;
   $('#editorPanel').querySelectorAll('[data-ed-tpl]').forEach(b => b.onclick = () => {
-    editorType = b.dataset.edTpl; renderEditor();
+    editorType = b.dataset.edTpl;
+    pendingDelSlot = null;
+    renderEditor();
   });
   $('#editorPanel').querySelectorAll('.ed-row').forEach(row => {
     const sIdx = Number(row.dataset.slot), vIdx = Number(row.dataset.var);
@@ -1871,7 +1923,12 @@ function renderEditor(){
       const f = inp.dataset.ef;
       const ev = inp.tagName === 'SELECT' ? 'change' : 'input';
       inp.addEventListener(ev, e => {
-        const list = ensureCustomSlots(editorType);
+        if (pendingDelSlot !== null) {
+          pendingDelSlot = null;
+          const armedBtn = $('#editorPanel').querySelector('.btn-danger-solid[data-ed-del]');
+          if (armedBtn) { armedBtn.classList.remove('btn-danger-solid'); armedBtn.classList.add('btn-danger'); armedBtn.textContent = '✕'; }
+        }
+        const list = ensureDraftSlots(editorType);
         const target = list[sIdx]?.[vIdx];
         if (!target) return;
         const val = e.target.value;
@@ -1879,7 +1936,7 @@ function renderEditor(){
         else if (f === 'type') {
           target.type = val;
           if (val === 'egym' && !target.sets) target.defaultSets = 1;
-          save(); refreshAllEx(); renderEditor(); return;
+          renderEditor(); return;
         }
         else if (f === 'lo') { target.lo = Math.max(1, Math.round(Number(val) || 1)); if (target.hi < target.lo) target.hi = target.lo; }
         else if (f === 'hi') target.hi = Math.max(target.lo, Math.round(Number(val) || target.lo));
@@ -1888,36 +1945,44 @@ function renderEditor(){
           if (blank(val)) { delete target.sets; delete target.defaultSets; }
           else target.sets = Math.max(1, Math.round(Number(val) || 1));
         }
-        save(); refreshAllEx();
       });
     });
   });
   $('#editorPanel').querySelectorAll('[data-ed-swap]').forEach(b => b.onclick = () => {
     const sIdx = Number(b.dataset.edSwap);
-    const list = ensureCustomSlots(editorType);
+    const list = ensureDraftSlots(editorType);
     const vIdx = activeVariantIndex(list[sIdx], w);
     const old = list[sIdx][vIdx];
-    const newId = uid('cx_' + slug(old.name));
+    const newId = uid((editorType === 'E' || old.type === 'egym' ? 'em_' : 'cx_') + slug(old.name));
     list[sIdx][vIdx] = {
       ...old,
       id: newId,
       name: '',
     };
-    save(); refreshAllEx(); renderEditor();
-    toast('Swapped — new exercise starts fresh history');
+    pendingDelSlot = null;
+    renderEditor();
+    toast('Swapped — tap Save to apply');
     const nameInput = $('#editorPanel').querySelector(`.ed-row[data-slot="${sIdx}"] [data-ef="name"]`);
     if (nameInput) nameInput.focus();
   });
   $('#editorPanel').querySelectorAll('[data-ed-del]').forEach(b => b.onclick = () => {
     const sIdx = Number(b.dataset.edDel);
-    const list = ensureCustomSlots(editorType);
+    const slotsNow = getDraftTemplate(editorType);
+    if (slotsNow.length <= 1) { toast('Keep at least 1 exercise'); return; }
+    if (pendingDelSlot !== sIdx) {
+      pendingDelSlot = sIdx;
+      renderEditor();
+      return;
+    }
+    const list = ensureDraftSlots(editorType);
     if (list.length <= 1) { toast('Keep at least 1 exercise'); return; }
     list.splice(sIdx, 1);
     list.forEach((slot, idx) => slot.forEach(e => { e.slot = idx; }));
-    save(); refreshAllEx(); renderEditor();
+    pendingDelSlot = null;
+    renderEditor();
   });
   $('#edAdd').onclick = () => {
-    const list = ensureCustomSlots(editorType);
+    const list = ensureDraftSlots(editorType);
     list.push([{
       id: uid(editorType === 'E' ? 'em_custom' : 'cx_new'),
       name: editorType === 'E' ? 'New EGYM Station' : 'New Exercise',
@@ -1928,19 +1993,24 @@ function renderEditor(){
       ...(editorType === 'E' ? { defaultSets: 1 } : {}),
       slot: list.length,
     }]);
-    save(); refreshAllEx(); renderEditor();
+    pendingDelSlot = null;
+    renderEditor();
     const last = $('#editorPanel').querySelector(`.ed-row[data-slot="${list.length-1}"] [data-ef="name"]`);
     if (last) { last.focus(); last.select(); }
   };
   $('#edReset').onclick = () => {
     if (!confirm(`Reset ${TEMPLATE_LABELS[editorType]} back to default exercises? Your past logged workouts will be kept.`)) return;
+    if (editorDraft) delete editorDraft[editorType];
     delete state.customEx[editorType];
+    pendingDelSlot = null;
     save(); refreshAllEx(); renderEditor();
+    if (activeTab() === 'log') renderLog();
+    else if (activeTab() === 'progress') renderProgress();
     toast(`${TEMPLATE_LABELS[editorType]} reset to defaults`);
   };
 }
-$('#editorModal').onclick = e => { if (e.target === $('#editorModal')) closeEditor(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#editorModal').classList.contains('hidden')) closeEditor(); });
+$('#editorModal').onclick = e => { if (e.target === $('#editorModal')) cancelEditor(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#editorModal').classList.contains('hidden')) cancelEditor(); });
 
 // ---------- Navigation & IO ----------
 function showTab(name){
