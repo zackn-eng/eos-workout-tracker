@@ -1,6 +1,6 @@
 // Offline service worker for EOS Workout Tracker.
 // Bump CACHE whenever index.html, manifest.webmanifest, or icons change.
-const CACHE = 'eos-tracker-v5';
+const CACHE = 'eos-tracker-v6';
 const ASSETS = [
   './',
   './index.html',
